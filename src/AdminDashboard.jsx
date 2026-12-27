@@ -1119,12 +1119,9 @@ function ReminderAction({ tx, reminder, compact = false }) {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="inline-flex h-11 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-xl bg-slate-100 px-4 text-[13px] font-semibold text-slate-400" aria-disabled="true">
-        <MessageCircle size={16} aria-hidden="true" /> Kirim pengingat
-      </span>
+    <div className="flex flex-col items-start gap-1.5">
       <span className="whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Nomor {link.reason}</span>
-      <button onClick={() => reminder.onFillPhone(tx)} className="h-11 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 text-[13px] font-semibold text-blue-600">Lengkapi nomor</button>
+      <button onClick={() => reminder.onFillPhone(tx)} aria-label={`Lengkapi nomor ${tx.customer || 'pelanggan'}`} className="h-11 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 text-[13px] font-semibold text-blue-600 hover:bg-slate-50">Lengkapi nomor</button>
     </div>
   );
 }
@@ -1231,6 +1228,7 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
                     </div>
                     <p className="font-semibold text-slate-900 text-base mt-1">{t.customer}</p>
                     <p className="text-[11px] text-slate-500 mt-1 leading-tight font-medium">{t.address}</p>
+                    {reminder && <div className="mt-3"><ReminderAction tx={t} reminder={reminder} compact /></div>}
                   </div>
                   <button
                     onClick={() => onDetail(t)}
@@ -1258,8 +1256,6 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
                     {t.method === 'transfer' ? 'Transfer' : 'Cash'}
                   </span>
                 </div>
-
-                {reminder && <ReminderAction tx={t} reminder={reminder} />}
 
                 <div className="flex justify-between items-center pt-2">
                   <p className="text-[11px] font-bold text-slate-500">{t.method === 'transfer' ? 'Transfer' : 'Cash'}</p>
@@ -1290,7 +1286,7 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className={`w-full text-left ${reminder ? 'min-w-[1180px]' : 'min-w-[1000px]'}`}>
+        <table className="w-full text-left min-w-[1000px]">
           <thead>
             <tr className="bg-slate-50/50 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200">
               <th className="py-4 px-4 text-center">No</th>
@@ -1302,7 +1298,6 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
               <th className="py-4 px-4 text-right text-blue-600">Total Jual</th>
               <th className="py-4 px-4">Metode</th>
               <th className="py-4 px-4 text-center">Status</th>
-              {reminder && <th className="py-4 px-4">Pengingat</th>}
               <th className="py-4 px-4 text-center">Aksi</th>
             </tr>
           </thead>
@@ -1311,7 +1306,12 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
               <tr key={`${item.txId}-${i}`} className="text-xs hover:bg-slate-50/50 transition-colors group">
                 <td className="py-4 px-4 text-center text-slate-500 font-medium">{item.no}</td>
                 <td className="py-4 px-4 whitespace-nowrap font-medium text-slate-600">{item.tanggalPesanan}</td>
-                <td className="py-4 px-4 font-semibold text-slate-900">{item.nomorRumah}</td>
+                <td className="py-4 px-4 font-semibold text-slate-900">
+                  {item.nomorRumah}
+                  {reminder && flattenedItems.findIndex(x => x.txId === item.txId) === i && (
+                    <div className="mt-2 font-normal"><ReminderAction tx={item.originalTx} reminder={reminder} compact /></div>
+                  )}
+                </td>
                 <td className="py-4 px-4 font-mono text-[11px] text-slate-500">{item.kodeBarang}</td>
                 <td className="py-4 px-4 font-bold text-slate-900">{item.namaBarang}</td>
                 <td className="py-4 px-4 text-center font-semibold text-blue-600">{item.jumlah}</td>
@@ -1333,11 +1333,6 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
                     {item.originalTx.paymentStatus || 'Sudah Bayar'}
                   </button>
                 </td>
-                {reminder && (
-                  <td className="py-3 px-4">
-                    {flattenedItems.findIndex(x => x.txId === item.txId) === i ? <ReminderAction tx={item.originalTx} reminder={reminder} compact /> : null}
-                  </td>
-                )}
                 <td className="py-4 px-4 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <button
