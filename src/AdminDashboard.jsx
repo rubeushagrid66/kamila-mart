@@ -2675,119 +2675,118 @@ export default function AdminDashboard({
             </div>
           )}
 
-          {adminTab === 'products' && (
+          {adminTab === 'products' && (() => {
+            const plist = products || [];
+            const lowCount = plist.filter(p => Number(p.stock) < 10).length;
+            const vendorUnpaid = plist.filter(p => p.vendorStatus && p.vendorStatus !== 'Sudah Bayar').length;
+            const stockNote = (p) => Number(p.stock) <= 0 ? 'Habis' : (Number(p.stock) < 10 ? 'Stok menipis' : '');
+            const vendorChip = (p) => p.vendorStatus ? (
+              <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${p.vendorStatus === 'Sudah Bayar' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{p.vendorStatus}</span>
+            ) : null;
+            const actionBtns = (p) => (
+              <>
+                <button onClick={() => setEditingProduct(p)} aria-label={`Edit ${p.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors"><Edit size={18} /></button>
+                <button onClick={() => deleteProduct(p.id)} aria-label={`Hapus ${p.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"><Trash2 size={18} /></button>
+              </>
+            );
+            return (
             <div className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${UI_SPACING.section}`}>
-              <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-4">
-                <button onClick={() => setIsAddingProduct(true)} className={`${UI_BUTTON.base} ${UI_BUTTON.primary} ${UI_RADIUS.inner} w-full sm:w-auto`}>
-                  <Plus size={18} /> Tambah Produk
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:flex lg:gap-3">
+                  <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-3 lg:min-w-[150px]"><p className="text-xs text-slate-500">Total produk</p><p className="font-display text-xl font-extrabold text-slate-900">{plist.length}</p></div>
+                  <div className="rounded-2xl border border-amber-100 bg-amber-50 px-3.5 py-3 lg:min-w-[150px]"><p className="text-xs text-amber-700">Stok menipis</p><p className="font-display text-xl font-extrabold text-slate-900">{lowCount}</p></div>
+                  <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-3 lg:min-w-[150px]"><p className="text-xs text-slate-500">Vendor belum</p><p className={`font-display text-xl font-extrabold ${vendorUnpaid ? 'text-rose-700' : 'text-slate-900'}`}>{vendorUnpaid}</p></div>
+                </div>
+                <button onClick={() => setIsAddingProduct(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.99] transition lg:w-auto">
+                  <Plus size={18} /> Tambah produk
                 </button>
               </div>
 
-              <div className="bg-white border border-slate-200 shadow-sm overflow-hidden md:rounded-2xl">
-                {isLoading ? (
-                  <TableSkeleton rows={8} cols={6} />
-                ) : (
-                  <>
-                    {/* Desktop Table View */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[1000px]">
-                    <thead>
-                      <tr className={`border-b border-slate-200 ${UI_TEXT.label} bg-slate-50/50`}>
-                        <th className="py-4 px-6 border-b">No</th>
-                        <th className="py-4 px-6 border-b">Kode Barang</th>
-                        <th className="py-4 px-6 border-b">Nama Barang</th>
-                        <th className="py-4 px-6 border-b">Kategori</th>
-                        <th className="py-4 px-6 border-b text-right">Harga Modal</th>
-                        <th className="py-4 px-6 border-b text-right">Harga Jual</th>
-                        <th className="py-4 px-6 border-b text-center">Stok</th>
-                        <th className="py-4 px-6 border-b text-center">Status</th>
-                        <th className="py-4 px-6 border-b text-center">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {(products || []).slice(0, visibleProducts).map((p, idx) => (
-                        <tr key={p.id} className="text-sm hover:bg-slate-50/50 transition-colors group">
-                          <td className="py-4 px-6 text-slate-500 font-medium">{idx + 1}</td>
-                          <td className="py-4 px-6 font-mono text-[11px] text-slate-700">{p.customId || `SKU-${p.id}`}</td>
-                          <td className="py-4 px-6 font-bold text-slate-900">{p.name}</td>
-                          <td className="py-4 px-6">
-                            <span className="px-2.5 py-1 bg-slate-100 rounded-lg text-[11px] font-semibold uppercase text-slate-500 tracking-tight">{p.category || '-'}</span>
-                          </td>
-                          <td className="py-4 px-6 text-right font-medium text-slate-600">{formatIDR(p.cost)}</td>
-                          <td className="py-4 px-6 text-right font-semibold text-blue-600">{formatIDR(p.price)}</td>
-                          <td className="py-4 px-6 text-center">
-                            <div className="flex flex-col items-center">
-                              <span className={`font-bold ${p.stock < 10 ? 'text-rose-500' : 'text-slate-900'}`}>{p.stock}</span>
-                              {p.vendorStatus && (
-                                <span className={`mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-tight ${p.vendorStatus === 'Sudah Bayar' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-                                  {p.vendorStatus}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="py-4 px-6 text-center">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest ${p.status === 'aktif' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
-                              {p.status || 'aktif'}
-                            </span>
-                          </td>
-                          <td className="py-4 px-6 text-center">
-                            <div className="flex justify-center gap-2">
-                              <button onClick={() => setEditingProduct(p)} className="p-2 text-slate-300 hover:text-blue-600 hover:bg-white rounded-lg transition-all"><Edit size={16} /></button>
-                              <button onClick={() => deleteProduct(p.id)} className="p-2 text-slate-300 hover:text-rose-600 hover:bg-white rounded-lg transition-all"><Trash2 size={16} /></button>
-                            </div>
-                          </td>
+              {isLoading ? (
+                <div className="bg-white border border-slate-200 shadow-sm overflow-hidden rounded-2xl"><TableSkeleton rows={8} cols={6} /></div>
+              ) : (
+                <>
+                  {/* Desktop Table View */}
+                  <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <table className="w-full text-left border-collapse min-w-[860px]">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                          <th className="py-3.5 px-4">No</th>
+                          <th className="py-3.5 px-2">Kode</th>
+                          <th className="py-3.5 px-2">Nama barang</th>
+                          <th className="py-3.5 px-2">Kategori</th>
+                          <th className="py-3.5 px-2 text-right whitespace-nowrap">Harga modal</th>
+                          <th className="py-3.5 px-2 text-right whitespace-nowrap">Harga jual</th>
+                          <th className="py-3.5 px-2 text-center">Stok</th>
+                          <th className="py-3.5 px-2 text-center">Status</th>
+                          <th className="py-3.5 px-4 text-center">Aksi</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {plist.slice(0, visibleProducts).map((p, idx) => (
+                          <tr key={p.id} className="text-sm hover:bg-slate-50/60 transition-colors">
+                            <td className="py-3 px-4 text-slate-500 tabular-nums">{idx + 1}</td>
+                            <td className="py-3 px-2 font-mono text-xs text-slate-600 whitespace-nowrap">{p.customId || `SKU-${p.id}`}</td>
+                            <td className="py-3 px-2 font-semibold text-slate-900 min-w-[140px]">{p.name}</td>
+                            <td className="py-3 px-2"><span className="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{p.category || '-'}</span></td>
+                            <td className="py-3 px-2 text-right text-slate-600 tabular-nums whitespace-nowrap">{formatIDR(p.cost)}</td>
+                            <td className="py-3 px-2 text-right font-semibold text-blue-700 tabular-nums whitespace-nowrap">{formatIDR(p.price)}</td>
+                            <td className="py-3 px-2 text-center">
+                              <div className="flex flex-col items-center gap-1">
+                                <span className={`font-bold tabular-nums ${p.stock < 10 ? 'text-rose-700' : 'text-slate-900'}`}>{p.stock}</span>
+                                {stockNote(p) && <span className="whitespace-nowrap text-[11.5px] font-semibold text-rose-700">{stockNote(p)}</span>}
+                                {vendorChip(p)}
+                              </div>
+                            </td>
+                            <td className="py-3 px-2 text-center">
+                              <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${p.status === 'aktif' || !p.status ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{p.status || 'aktif'}</span>
+                            </td>
+                            <td className="py-3 px-4"><div className="flex justify-center gap-1.5">{actionBtns(p)}</div></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
-                {/* Mobile Card View */}
-                <div className="md:hidden divide-y divide-slate-100">
-                  {(products || []).slice(0, visibleProducts).map((p) => (
-                    <div key={p.id} className="p-5 flex flex-col gap-4">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">SKU: {p.customId || p.id}</span>
-                            <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-semibold uppercase">{p.category || 'General'}</span>
+                  {/* Mobile Card View */}
+                  <div className="md:hidden space-y-2.5">
+                    {plist.slice(0, visibleProducts).map((p) => (
+                      <div key={p.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs text-slate-500">{p.customId || p.id}</span>
+                              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">{p.category || 'General'}</span>
+                              {p.status && p.status !== 'aktif' && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-600 capitalize">{p.status}</span>}
+                            </div>
+                            <h3 className="mt-1.5 text-[15.5px] font-semibold leading-snug text-slate-900">{p.name}</h3>
                           </div>
-                          <h3 className="font-semibold text-slate-900 text-sm leading-tight">{p.name}</h3>
+                          <div className="flex shrink-0 gap-1.5">{actionBtns(p)}</div>
                         </div>
-                        <div className="flex gap-1">
-                          <button onClick={() => setEditingProduct(p)} className="p-2 bg-slate-50 text-blue-600 rounded-lg"><Edit size={16} /></button>
-                          <button onClick={() => deleteProduct(p.id)} className="p-2 bg-rose-50 text-rose-600 rounded-lg"><Trash2 size={16} /></button>
+                        <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+                          <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Harga modal</p><p className="text-[13.5px] font-semibold text-slate-800 tabular-nums">{formatIDR(p.cost)}</p></div>
+                          <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Harga jual</p><p className="text-[13.5px] font-bold text-blue-700 tabular-nums">{formatIDR(p.price)}</p></div>
+                          <div className="text-right"><p className="text-[11.5px] text-slate-500">Stok</p><p className={`text-[15px] font-bold ${p.stock < 10 ? 'text-rose-700' : 'text-slate-900'}`}>{p.stock}</p></div>
                         </div>
+                        {(stockNote(p) || p.vendorStatus) && (
+                          <div className="mt-2 flex items-center justify-end gap-2">
+                            {stockNote(p) && <span className="text-[11.5px] font-semibold text-rose-700">{stockNote(p)}</span>}
+                            {p.vendorStatus && <><span className="text-[11.5px] text-slate-500">Vendor</span>{vendorChip(p)}</>}
+                          </div>
+                        )}
                       </div>
-
-                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-                        <div>
-                          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-1">Harga Jual</p>
-                          <p className="text-sm font-semibold text-blue-600">{formatIDR(p.price)}</p>
-                        </div>
-                        <div className="text-right flex flex-col items-end">
-                          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest mb-1">Stok</p>
-                          <p className={`text-sm font-semibold ${p.stock < 10 ? 'text-rose-500' : 'text-slate-900'}`}>{p.stock}</p>
-                          {p.vendorStatus && (
-                            <span className={`mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-tight ${p.vendorStatus === 'Sudah Bayar' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-                              {p.vendorStatus}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+                    ))}
+                  </div>
+                </>
+              )}
+              {plist.length > visibleProducts && (
+                <button onClick={() => setVisibleProducts(prev => prev + 20)} className="h-12 w-full rounded-2xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                  Muat lebih banyak ({plist.length - visibleProducts} tersisa)
+                </button>
+              )}
             </div>
-            {products.length > visibleProducts && (
-              <button onClick={() => setVisibleProducts(prev => prev + 20)} className={`w-full py-4 bg-white text-slate-500 font-bold text-xs ${UI_RADIUS.inner} border border-slate-200 hover:bg-slate-50 transition-all`}>
-                Muat Lebih Banyak ({products.length - visibleProducts} Tersisa)
-              </button>
-            )}
-          </div>
-        )}
+            );
+          })()}
 
           {adminTab === 'users' && (
             <div className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${UI_SPACING.section}`}>
