@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { TrendingUp, ShoppingCart, Clock, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { TrendingUp, ShoppingCart, Clock, ArrowUpRight, ArrowDownRight, Package, Users, Edit2, Trash2 } from 'lucide-react';
 import { formatIDR } from './utils';
 
 // ---------------------------------------------------------------------------
@@ -115,8 +115,39 @@ function RevenueChart({ data }) {
   );
 }
 
-export default function DashboardHome({ transactions, products, isLoading, onOpenTx, onGoTab }) {
+function CountChart({ data }) {
+  const W = 560, H = 240, L = 36, R = 10, T = 18, B = 34;
+  const plotW = W - L - R, plotH = H - T - B;
+  const max = niceMax(Math.max(...data.map(d => Math.max(d.paidCount, d.unpaidCount)), 1));
+  const slot = plotW / data.length;
+  const bw = Math.min(20, slot * 0.28);
+  const y = (v) => T + plotH - (v / max) * plotH;
+  const ticks = [0, 0.5, 1].map(f => Math.round(f * max));
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Jumlah pesanan sudah dan belum bayar per bulan">
+      {ticks.map((t, i) => (
+        <g key={i}>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#E4E7ED" />
+          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#626B79">{t}</text>
+        </g>
+      ))}
+      {data.map((d, i) => {
+        const c = L + slot * i + slot / 2;
+        return (
+          <g key={d.key}>
+            <rect x={c - bw - 1} y={y(d.paidCount)} width={bw} height={Math.max(0, T + plotH - y(d.paidCount))} rx="4" fill="#1F7A54"><title>{`${d.label}: ${d.paidCount} sudah bayar`}</title></rect>
+            <rect x={c + 1} y={y(d.unpaidCount)} width={bw} height={Math.max(0, T + plotH - y(d.unpaidCount))} rx="4" fill="#C98A2B"><title>{`${d.label}: ${d.unpaidCount} belum bayar`}</title></rect>
+            <text x={c} y={H - 12} textAnchor="middle" fontSize="12" fill="#626B79">{d.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export default function DashboardHome({ transactions, products, isLoading, onOpenTx, onGoTab, userCount = 0, onEdit, onDelete, onToggleStatus }) {
   const [range, setRange] = useState(6);
+  const [chartMode, setChartMode] = useState('money');
 
   const d = useMemo(() => {
     const txs = transactions || [];
@@ -130,7 +161,7 @@ export default function DashboardHome({ transactions, products, isLoading, onOpe
     const months = [];
     for (let i = 11; i >= 0; i--) {
       const m = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({ key: m.getFullYear() * 12 + m.getMonth(), label: MONTHS[m.getMonth()], revenue: 0, profit: 0 });
+      months.push({ key: m.getFullYear() * 12 + m.getMonth(), label: MONTHS[m.getMonth()], revenue: 0, profit: 0, paidCount: 0, unpaidCount: 0 });
     }
     const monthIdx = new Map(months.map((m, i) => [m.key, i]));
 
@@ -159,6 +190,8 @@ export default function DashboardHome({ transactions, products, isLoading, onOpe
       }
 
       const mi = monthIdx.get(key);
+      // Hitungan grafik jumlah pesanan: sama seperti grafik lama (selain 'Sudah Bayar' dihitung belum bayar)
+      if (mi !== undefined) { if (paid) months[mi].paidCount++; else months[mi].unpaidCount++; }
       if (paid && mi !== undefined) {
         const m = months[mi];
         m.revenue += tx.total || 0;
@@ -261,13 +294,37 @@ export default function DashboardHome({ transactions, products, isLoading, onOpe
         </div>
       </div>
 
+      {/* Total keseluruhan */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        {[
+          { label: 'Total Transaksi', val: (transactions || []).length, Icon: ShoppingCart, tone: 'bg-blue-50 text-blue-600' },
+          { label: 'Total Produk', val: (products || []).length, Icon: Package, tone: 'bg-emerald-50 text-emerald-700' },
+          { label: 'Total User', val: userCount, Icon: Users, tone: 'bg-amber-50 text-amber-700' },
+        ].map(({ label, val, Icon, tone }) => (
+          <div key={label} className="flex items-center gap-3 rounded-[18px] border border-slate-200 bg-white p-3.5 sm:p-4">
+            <span className={`hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:flex ${tone}`}><Icon size={18} aria-hidden="true" /></span>
+            <div className="min-w-0">
+              <p className="truncate text-xs text-slate-500">{label}</p>
+              <p className="font-display text-xl font-extrabold tabular-nums text-slate-900">{val}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Grafik + terlaris */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="rounded-[22px] border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900">Omzet dan laba</h3>
-              <p className="mt-0.5 text-[13px] text-slate-500">Hanya pesanan yang sudah dibayar</p>
+              <p className="mt-0.5 text-[13px] text-slate-500">{chartMode === 'money' ? 'Hanya pesanan yang sudah dibayar' : 'Per bulan, berdasarkan tanggal pesanan'}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+            <div className="flex rounded-xl bg-slate-50 p-1" role="group" aria-label="Jenis grafik">
+              {[['money', 'Omzet & laba'], ['count', 'Jumlah pesanan']].map(([k, l]) => (
+                <button key={k} onClick={() => setChartMode(k)} aria-pressed={chartMode === k}
+                  className={`h-9 rounded-[9px] px-3 text-[13px] ${chartMode === k ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'font-medium text-slate-500'}`}>{l}</button>
+              ))}
             </div>
             <div className="flex rounded-xl bg-slate-50 p-1" role="group" aria-label="Rentang waktu">
               {[6, 12].map(n => (
@@ -281,12 +338,22 @@ export default function DashboardHome({ transactions, products, isLoading, onOpe
                 </button>
               ))}
             </div>
+            </div>
           </div>
           <div className="mt-3.5 flex gap-4 text-[13px] text-slate-700">
-            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-blue-600" />Omzet</span>
-            <span className="flex items-center gap-2"><span className="h-[3px] w-3.5 rounded bg-emerald-600" />Laba bersih</span>
+            {chartMode === 'money' ? (
+              <>
+                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-blue-600" />Omzet</span>
+                <span className="flex items-center gap-2"><span className="h-[3px] w-3.5 rounded bg-emerald-600" />Laba bersih</span>
+              </>
+            ) : (
+              <>
+                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-emerald-600" />Sudah bayar</span>
+                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded" style={{ background: '#C98A2B' }} />Belum bayar</span>
+              </>
+            )}
           </div>
-          <div className="mt-1"><RevenueChart data={chartData} /></div>
+          <div className="mt-1">{chartMode === 'money' ? <RevenueChart data={chartData} /> : <CountChart data={chartData} />}</div>
         </section>
 
         <section className="rounded-[22px] border border-slate-200 bg-white p-5 sm:p-6">
@@ -328,24 +395,32 @@ export default function DashboardHome({ transactions, products, isLoading, onOpe
                 const summary = items.slice(0, 2).map(it => `${it.qty} × ${it.name}`).join(', ') + (items.length > 2 ? ` +${items.length - 2} lainnya` : '');
                 const paid = t.paymentStatus === 'Sudah Bayar';
                 return (
-                  <li key={t.id}>
+                  <li key={t.id} className="flex flex-wrap items-center gap-x-1 px-2 sm:px-3">
                     <button
                       onClick={() => onOpenTx(t)}
-                      className="flex min-h-[64px] w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-slate-50 sm:px-6"
+                      className="flex min-h-[64px] min-w-0 flex-1 basis-[240px] items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-slate-50"
                     >
                       <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${AVATAR_TONES[i % 3]}`}>{initials(t.customer)}</span>
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-[110px] flex-1">
                         <span className="block truncate text-sm font-semibold text-slate-900">{t.customer || 'Pelanggan'}</span>
                         <span className="block truncate text-[13px] text-slate-500">{summary || '-'}</span>
-                        <span className="mt-0.5 block text-xs text-slate-500 md:hidden">{String(t.method || '').toUpperCase() || '-'} · {relTime(date)}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500 2xl:hidden">{String(t.method || '').toUpperCase() || '-'} · {relTime(date)}</span>
                       </span>
-                      <span className="hidden flex-shrink-0 text-xs text-slate-500 md:block md:w-20">{relTime(date)}</span>
-                      <span className="hidden flex-shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold uppercase text-slate-700 md:block">{t.method || '-'}</span>
+                      <span className="hidden flex-shrink-0 text-xs text-slate-500 2xl:block 2xl:w-20">{relTime(date)}</span>
+                      <span className="hidden flex-shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold uppercase text-slate-700 2xl:block">{t.method || '-'}</span>
                       <span className="flex-shrink-0 text-right">
                         <span className="block text-sm font-bold tabular-nums text-slate-900">{formatIDR(t.total || 0)}</span>
-                        <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${paid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{paid ? 'Sudah bayar' : 'Belum bayar'}</span>
                       </span>
                     </button>
+                    <div className="flex flex-shrink-0 items-center gap-1 pb-2 pl-3 sm:pb-0 sm:pl-0">
+                      <button
+                        onClick={() => onToggleStatus && onToggleStatus(t)}
+                        aria-label={`Ubah status pembayaran ${t.customer || ''}`}
+                        className={`h-11 rounded-full px-3 text-xs font-semibold ${paid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}
+                      >{paid ? 'Sudah bayar' : 'Belum bayar'}</button>
+                      {onEdit && <button onClick={() => onEdit(t)} aria-label={`Edit transaksi ${t.customer || ''}`} className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50 hover:text-amber-700"><Edit2 size={16} aria-hidden="true" /></button>}
+                      {onDelete && <button onClick={() => onDelete(t.id)} aria-label={`Hapus transaksi ${t.customer || ''}`} className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50 hover:text-rose-600"><Trash2 size={16} aria-hidden="true" /></button>}
+                    </div>
                   </li>
                 );
               })}

@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { formatIDR, UI_RADIUS, MENU_OPTIONS, EXTRA_PERMISSIONS, UI_SPACING, UI_TEXT, UI_BUTTON } from './utils';
 import Footer from './Footer';
+import ReminderPanel from './ReminderPanel';
+import { reminderLink, normalizePhone, loadTemplate } from './reminder';
 
 const DashboardHome = lazy(() => import('./DashboardHome'));
 
@@ -1100,7 +1102,34 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
 }
 
 // --- TRANSACTION LIST ---
-function TransactionList({ transactions, products, onDetail, onEdit, onDelete, isLoading = false, onToggleStatus }) {
+// Tombol pengingat WhatsApp (hanya tampil bila prop `reminder` diberikan: filter Belum Bayar).
+function ReminderAction({ tx, reminder, compact = false }) {
+  const link = reminderLink(tx, reminder.settings, reminder.template);
+  if (link.ok) {
+    return (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Kirim pengingat ke ${tx.customer || 'pelanggan'}`}
+        className={`inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-50 text-[13px] font-semibold text-emerald-700 hover:bg-emerald-100 ${compact ? 'px-3' : 'px-4'}`}
+      >
+        <MessageCircle size={16} aria-hidden="true" /> Kirim pengingat
+      </a>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="inline-flex h-11 cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-xl bg-slate-100 px-4 text-[13px] font-semibold text-slate-400" aria-disabled="true">
+        <MessageCircle size={16} aria-hidden="true" /> Kirim pengingat
+      </span>
+      <span className="whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Nomor {link.reason}</span>
+      <button onClick={() => reminder.onFillPhone(tx)} className="h-11 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 text-[13px] font-semibold text-blue-600">Lengkapi nomor</button>
+    </div>
+  );
+}
+
+function TransactionList({ transactions, products, onDetail, onEdit, onDelete, isLoading = false, onToggleStatus, reminder = null }) {
   const flattenedItems = useMemo(() => {
     let globalIdx = 1;
     const result = [];
@@ -1230,6 +1259,8 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
                   </span>
                 </div>
 
+                {reminder && <ReminderAction tx={t} reminder={reminder} />}
+
                 <div className="flex justify-between items-center pt-2">
                   <p className="text-[11px] font-bold text-slate-500">{t.method === 'transfer' ? 'Transfer' : 'Cash'}</p>
                   <div className="flex gap-1">
@@ -1259,7 +1290,7 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left min-w-[1000px]">
+        <table className={`w-full text-left ${reminder ? 'min-w-[1180px]' : 'min-w-[1000px]'}`}>
           <thead>
             <tr className="bg-slate-50/50 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200">
               <th className="py-4 px-4 text-center">No</th>
@@ -1271,6 +1302,7 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
               <th className="py-4 px-4 text-right text-blue-600">Total Jual</th>
               <th className="py-4 px-4">Metode</th>
               <th className="py-4 px-4 text-center">Status</th>
+              {reminder && <th className="py-4 px-4">Pengingat</th>}
               <th className="py-4 px-4 text-center">Aksi</th>
             </tr>
           </thead>
@@ -1301,6 +1333,11 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
                     {item.originalTx.paymentStatus || 'Sudah Bayar'}
                   </button>
                 </td>
+                {reminder && (
+                  <td className="py-3 px-4">
+                    {flattenedItems.findIndex(x => x.txId === item.txId) === i ? <ReminderAction tx={item.originalTx} reminder={reminder} compact /> : null}
+                  </td>
+                )}
                 <td className="py-4 px-4 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <button
@@ -1345,7 +1382,7 @@ function TransactionList({ transactions, products, onDetail, onEdit, onDelete, i
 }
 
 // --- MODAL TRANSAKSI ---
-function TransactionModal({ products, onClose, onSave, transaction = null, saveProduct }) {
+function TransactionModal({ products, onClose, onSave, transaction = null, saveProduct, focusPhone = false }) {
   const [formData, setFormData] = useState(transaction ? {
     ...transaction,
     items: transaction.items || [],
@@ -1432,53 +1469,54 @@ function TransactionModal({ products, onClose, onSave, transaction = null, saveP
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className={`bg-white w-full max-w-2xl ${UI_RADIUS.outer} shadow-2xl overflow-hidden animate-in zoom-in duration-300 max-h-[90vh] overflow-y-auto`}>
-        <div className="p-6 border-b border-slate-200 flex justify-between items-center sticky top-0 bg-white z-10">
-          <h3 className="font-bold text-slate-900">{transaction ? 'Edit Transaksi' : 'Tambah Transaksi Manual'}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full text-slate-500 transition-colors"><X size={20} /></button>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300" role="dialog" aria-modal="true">
+      <div className="bg-white w-full max-w-2xl rounded-t-[24px] sm:rounded-[24px] shadow-2xl overflow-hidden animate-in zoom-in duration-300 max-h-[92vh] overflow-y-auto">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex justify-between items-center gap-3 sticky top-0 bg-white z-10">
+          <h3 className="font-display text-xl font-extrabold tracking-tight text-slate-900">{transaction ? 'Edit transaksi' : 'Tambah transaksi'}</h3>
+          <button type="button" onClick={onClose} aria-label="Tutup" className="h-11 w-11 flex items-center justify-center hover:bg-slate-100 rounded-full text-slate-500 transition-colors"><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-widest ml-1">Nama Pelanggan</label>
+              <label className="text-[13px] font-semibold text-slate-700">Nama Pelanggan</label>
               <input
                 required
                 value={formData.customer}
                 onChange={(e) => setFormData({ ...formData, customer: e.target.value })}
-                className={`w-full p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 text-sm`}
+                className="w-full h-12 px-3.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px]"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-widest ml-1">WhatsApp</label>
+              <label className="text-[13px] font-semibold text-slate-700">WhatsApp</label>
               <input
                 required
                 value={formData.phone}
+                autoFocus={focusPhone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className={`w-full p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 text-sm`}
+                className="w-full h-12 px-3.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px]"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-widest ml-1">Alamat</label>
+            <label className="text-[13px] font-semibold text-slate-700">Alamat</label>
             <textarea
               required
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              className={`w-full p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 text-sm resize-none`}
+              className="w-full p-3.5 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px] resize-none"
               rows="2"
             />
           </div>
 
           <div className="space-y-4 pt-4 border-t border-slate-200">
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Item Transaksi</p>
+            <p className="font-display text-base font-bold text-slate-900">Item transaksi</p>
             <div className="flex flex-col sm:flex-row gap-3">
               <select
                 value={selectedProduct}
                 onChange={(e) => setSelectedProduct(e.target.value)}
-                className={`flex-1 p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none text-sm`}
+                className="w-full sm:flex-1 h-12 px-3 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px]"
               >
                 <option value="">Pilih Produk</option>
                 {products.map(p => (
@@ -1491,19 +1529,19 @@ function TransactionModal({ products, onClose, onSave, transaction = null, saveP
                   min="1"
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className={`w-20 p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none text-sm font-bold text-center`}
+                  className="w-20 h-12 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px] font-bold text-center" aria-label="Jumlah"
                 />
                 <button
                   type="button"
                   onClick={addItem}
-                  className={`flex-1 sm:flex-none p-3 bg-blue-600 text-white ${UI_RADIUS.inner} hover:bg-blue-700 transition-all flex items-center justify-center`}
+                  className="flex-1 sm:flex-none h-12 sm:w-12 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center" aria-label="Tambah item"
                 >
                   <Plus size={20} />
                 </button>
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 overflow-hidden md:rounded-lg">
+            <div className="bg-slate-50 border border-slate-200 overflow-hidden rounded-2xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[11px]">
                   <thead className="bg-white border-b border-slate-200 text-slate-500 font-bold uppercase tracking-tighter">
@@ -1525,7 +1563,7 @@ function TransactionModal({ products, onClose, onSave, transaction = null, saveP
                         <td className="py-3 px-2 text-right font-bold text-slate-900">{formatIDR(item.price * item.qty)}</td>
                         <td className="py-3 px-2 text-right font-bold text-emerald-600">{formatIDR(item.profit)}</td>
                         <td className="py-3 px-4 text-center text-rose-500">
-                          <button type="button" onClick={() => removeItem(idx)} className="p-1 hover:bg-rose-50 rounded"><Trash2 size={14} /></button>
+                          <button type="button" onClick={() => removeItem(idx)} aria-label={`Hapus ${item.name}`} className="h-10 w-10 inline-flex items-center justify-center hover:bg-rose-50 rounded-lg"><Trash2 size={16} /></button>
                         </td>
                       </tr>
                     ))}
@@ -1538,46 +1576,46 @@ function TransactionModal({ products, onClose, onSave, transaction = null, saveP
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-200 pt-4">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-widest ml-1">Metode</label>
+              <label className="text-[13px] font-semibold text-slate-700">Metode</label>
               <select
                 value={formData.method}
                 onChange={(e) => setFormData({ ...formData, method: e.target.value })}
-                className={`w-full p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none text-sm`}
+                className="w-full h-12 px-3 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px]"
               >
                 <option value="cod">Bayar di Tempat</option>
                 <option value="transfer">Transfer Bank</option>
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-widest ml-1">Tanggal</label>
+              <label className="text-[13px] font-semibold text-slate-700">Tanggal</label>
               <input
                 type="datetime-local"
                 value={formData.date.slice(0, 16)}
                 onChange={(e) => setFormData({ ...formData, date: new Date(e.target.value).toISOString() })}
-                className={`w-full p-3 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none text-sm`}
+                className="w-full h-12 px-3 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 text-[15px]"
               />
             </div>
           </div>
 
-          <div className={`p-4 bg-blue-50 ${UI_RADIUS.inner} flex justify-between items-center`}>
-            <span className="font-bold text-blue-900/50 text-xs uppercase tracking-widest">Total Bayar</span>
-            <span className="text-xl font-semibold text-blue-600">{formatIDR(total)}</span>
+          <div className="p-4 bg-blue-50 rounded-2xl flex justify-between items-center">
+            <span className="text-sm font-semibold text-blue-900/60">Total bayar</span>
+            <span className="font-display text-2xl font-extrabold tabular-nums text-blue-600">{formatIDR(total)}</span>
           </div>
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={onClose}
-              className={`flex-1 py-3.5 bg-slate-100 text-slate-600 ${UI_RADIUS.inner} font-bold text-sm hover:bg-slate-200 transition-all`}
+              className="flex-1 h-12 bg-white border border-slate-300 text-slate-700 rounded-xl font-semibold text-[15px] hover:bg-slate-50 transition-all"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className={`flex-1 py-3.5 bg-blue-600 text-white ${UI_RADIUS.inner} font-bold text-sm shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed`}
+              className="flex-1 h-12 bg-blue-600 text-white rounded-xl font-semibold text-[15px] hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isSaving ? (
                 <>
@@ -1903,6 +1941,9 @@ export default function AdminDashboard({
   const [txSelectedMonth, setTxSelectedMonth] = useState('all');
   const [txSelectedYear, setTxSelectedYear] = useState('all');
   const [txSelectedStatus, setTxSelectedStatus] = useState('all');
+  const [reminderTemplate, setReminderTemplate] = useState(loadTemplate);
+  const [onlyNoPhone, setOnlyNoPhone] = useState(false);
+  const [focusPhoneOnEdit, setFocusPhoneOnEdit] = useState(false);
 
   const monthsList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const yearsList = [2024, 2025, 2026];
@@ -2350,6 +2391,18 @@ export default function AdminDashboard({
     });
   }, [transactions, txSelectedMonth, txSelectedYear, txSelectedStatus]);
 
+  const noPhoneTx = useMemo(
+    () => filteredTransactions.filter(t => !normalizePhone(t.phone).ok),
+    [filteredTransactions]
+  );
+  const listTransactions = (txSelectedStatus === 'Belum Bayar' && onlyNoPhone) ? noPhoneTx : filteredTransactions;
+  const reminderCtx = {
+    settings,
+    template: reminderTemplate,
+    onFillPhone: (tx) => { setFocusPhoneOnEdit(true); setEditingTransaction(tx); },
+  };
+
+
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
       {/* Sidebar */}
@@ -2393,7 +2446,7 @@ export default function AdminDashboard({
 
       {mobileMenuOpen && <div className="fixed inset-0 bg-slate-900/40 z-30 md:hidden backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />}
 
-      <main className="flex-1 p-6 md:p-8 ml-0 md:ml-72 transition-all flex flex-col">
+      <main className="flex-1 min-w-0 p-6 md:p-8 ml-0 md:ml-72 transition-all flex flex-col">
         <div className="max-w-[1600px] w-full px-4 md:px-8 mx-auto flex flex-col flex-1">
           {/* Status Notifikasi */}
           {isBannerVisible && isNotificationSupported && (
@@ -2479,6 +2532,10 @@ export default function AdminDashboard({
                   products={products}
                   isLoading={isLoading}
                   onOpenTx={setSelectedTx}
+                  userCount={allUsers.length}
+                  onEdit={setEditingTransaction}
+                  onDelete={handleDeleteTransaction}
+                  onToggleStatus={handleToggleStatus}
                   onGoTab={(tab, status) => {
                     if (status) setTxSelectedStatus(status);
                     setAdminTab(tab);
@@ -2582,19 +2639,33 @@ export default function AdminDashboard({
                 </div>
               )}
 
+              {txSelectedStatus === 'Belum Bayar' && filteredTransactions.length > 0 && (
+                <ReminderPanel
+                  sample={filteredTransactions.find(t => normalizePhone(t.phone).ok) || filteredTransactions[0]}
+                  settings={settings}
+                  template={reminderTemplate}
+                  setTemplate={setReminderTemplate}
+                  noPhoneCount={noPhoneTx.length}
+                  total={filteredTransactions.length}
+                  onlyNoPhone={onlyNoPhone}
+                  setOnlyNoPhone={setOnlyNoPhone}
+                />
+              )}
+
               <div className="bg-white border border-slate-200 shadow-sm overflow-hidden md:rounded-2xl">
                 <TransactionList
-                  transactions={filteredTransactions.slice(0, visibleTransactions)}
+                  transactions={listTransactions.slice(0, visibleTransactions)}
                   products={products}
                   onDetail={setSelectedTx}
                   onEdit={setEditingTransaction}
                   onDelete={handleDeleteTransaction}
                   onToggleStatus={handleToggleStatus}
+                  reminder={txSelectedStatus === 'Belum Bayar' ? reminderCtx : null}
                 />
               </div>
-              {filteredTransactions.length > visibleTransactions && (
+              {listTransactions.length > visibleTransactions && (
                 <button onClick={() => setVisibleTransactions(prev => prev + 20)} className={`w-full mt-6 py-4 bg-white text-slate-500 font-bold text-xs ${UI_RADIUS.inner} border border-slate-200 hover:bg-slate-50 transition-all`}>
-                  Muat Lebih Banyak ({filteredTransactions.length - visibleTransactions} Tersisa)
+                  Muat Lebih Banyak ({listTransactions.length - visibleTransactions} Tersisa)
                 </button>
               )}
             </div>
@@ -3043,7 +3114,8 @@ export default function AdminDashboard({
         <TransactionModal
           transaction={editingTransaction}
           products={products}
-          onClose={() => { setEditingTransaction(null); setIsAddingTransaction(false); }}
+          focusPhone={focusPhoneOnEdit}
+          onClose={() => { setEditingTransaction(null); setIsAddingTransaction(false); setFocusPhoneOnEdit(false); }}
           onSave={handleTransactionSave}
           saveProduct={saveProduct}
         />
