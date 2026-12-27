@@ -1,0 +1,18 @@
+{
+  "name": "Kamila Mart",
+  "short_name": "Kamila Mart",
+  "description": "Pesan gas, galon, dan kebutuhan harian, diantar ke rumah.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "id",
+  "background_color": "#F6F7F9",
+  "theme_color": "#2A4B8D",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
