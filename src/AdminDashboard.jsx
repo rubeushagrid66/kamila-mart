@@ -155,84 +155,84 @@ function ProductModal({ product, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className={`bg-white w-full max-w-lg ${UI_RADIUS.outer} shadow-2xl overflow-hidden animate-in zoom-in duration-300`}>
-        <div className="p-6 border-b border-slate-200 flex justify-between items-center">
-          <h3 className="font-bold text-slate-900">{product ? 'Edit Produk' : 'Tambah Produk Baru'}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 transition-colors"><X size={20} /></button>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+      <div className={`bg-white w-full max-w-lg rounded-t-[24px] sm:rounded-[24px] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 sm:zoom-in duration-300`}>
+        <div className="px-5 py-3 sm:px-6 border-b border-slate-200 flex justify-between items-center">
+          <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-900">{product ? 'Edit Produk' : 'Tambah Produk Baru'}</h3>
+          <button onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center hover:bg-slate-100 rounded-xl text-slate-500 transition-colors"><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-6 max-h-[85vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-5 max-h-[85dvh] overflow-y-auto">
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>ID Produk</label>
+            <label className="text-[13px] font-semibold text-slate-700">ID Produk</label>
             <input
               required
               value={formData.customId}
               onChange={(e) => setFormData({ ...formData, customId: e.target.value })}
               placeholder="Contoh: ATK-001"
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
           </div>
 
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Nama Produk</label>
+            <label className="text-[13px] font-semibold text-slate-700">Nama Produk</label>
             <input
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="Contoh: Aqua Galon 19L"
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
           </div>
 
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Kategori (Produk)</label>
+            <label className="text-[13px] font-semibold text-slate-700">Kategori (Produk)</label>
             <input
               required
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               placeholder="Contoh: Galon, Gas, ATK"
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className={UI_TEXT.label}>Harga Beli (Modal)</label>
+              <label className="text-[13px] font-semibold text-slate-700">Harga Beli (Modal)</label>
               <div className="relative">
-                <span className="absolute left-4 top-4 text-slate-500 text-xs font-bold">Rp</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">Rp</span>
                 <input
                   required
                   type="number"
                   value={formData.cost}
                   onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
-                  className={`w-full p-4 pl-12 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+                  className={`w-full min-h-[48px] px-4 py-3 pl-12 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className={UI_TEXT.label}>Harga Jual</label>
+              <label className="text-[13px] font-semibold text-slate-700">Harga Jual</label>
               <div className="relative">
-                <span className="absolute left-4 top-4 text-slate-500 text-xs font-bold">Rp</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">Rp</span>
                 <input
                   required
                   type="number"
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  className={`w-full p-4 pl-12 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-semibold text-sm text-blue-600`}
+                  className={`w-full min-h-[48px] px-4 py-3 pl-12 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-semibold text-sm text-blue-600`}
                 />
               </div>
             </div>
           </div>
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Stok Tersedia</label>
+            <label className="text-[13px] font-semibold text-slate-700">Stok Tersedia</label>
             <input
               required
               type="number"
               value={formData.stock}
               onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
               placeholder="0"
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
           </div>
 
@@ -244,23 +244,23 @@ function ProductModal({ product, onClose, onSave }) {
             <div className={`p-6 bg-blue-50/50 border border-blue-100 rounded-2xl space-y-6 animate-in fade-in duration-500`}>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Jumlah Stok Baru</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Jumlah Stok Baru</label>
                   <input
                     type="number"
                     value={newPayment.qty}
                     onChange={(e) => handleNewPaymentQtyChange(e.target.value)}
                     placeholder="Contoh: 10"
-                    className={`w-full p-4 bg-white border border-blue-100 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-semibold text-sm text-slate-900 shadow-sm`}
+                    className={`w-full min-h-[48px] px-4 py-3 bg-white border border-blue-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-semibold text-sm text-slate-900 shadow-sm`}
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Total Pembayaran</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Total Pembayaran</label>
                   <div className="relative">
-                    <span className="absolute left-4 top-4 text-slate-500 text-xs font-bold">Rp</span>
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-bold">Rp</span>
                     <input
                       readOnly
                       value={newPayment.amount}
-                      className={`w-full p-4 pl-12 bg-slate-100/50 border border-slate-200 ${UI_RADIUS.inner} font-semibold text-sm text-slate-500 shadow-inner`}
+                      className={`w-full min-h-[48px] px-4 py-3 pl-12 bg-slate-100/50 border border-slate-200 rounded-2xl font-semibold text-sm text-slate-500 shadow-inner`}
                     />
                   </div>
                 </div>
@@ -268,21 +268,21 @@ function ProductModal({ product, onClose, onSave }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Tahun</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Tahun</label>
                   <select
                     value={newPayment.year}
                     onChange={(e) => setNewPayment({ ...newPayment, year: Number(e.target.value) })}
-                    className={`w-full p-4 bg-white border border-slate-200 ${UI_RADIUS.inner} text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
+                    className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
                   >
                     {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Bulan</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Bulan</label>
                   <select
                     value={newPayment.month}
                     onChange={(e) => setNewPayment({ ...newPayment, month: Number(e.target.value) })}
-                    className={`w-full p-4 bg-white border border-slate-200 ${UI_RADIUS.inner} text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
+                    className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
                   >
                     {["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map((m, i) => (
                       <option key={i} value={i}>{m}</option>
@@ -293,22 +293,22 @@ function ProductModal({ product, onClose, onSave }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Status</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Status</label>
                   <select
                     value={newPayment.status}
                     onChange={(e) => setNewPayment({ ...newPayment, status: e.target.value })}
-                    className={`w-full p-4 bg-white border border-slate-200 ${UI_RADIUS.inner} text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
+                    className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
                   >
                     <option value="Belum Bayar">🔴 Belum Bayar</option>
                     <option value="Sudah Bayar">🟢 Sudah Bayar</option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Sumber Dana (Jika Lunas)</label>
+                  <label className="text-[13px] font-semibold text-slate-700">Sumber Dana (Jika Lunas)</label>
                   <select
                     value={newPayment.source}
                     onChange={(e) => setNewPayment({ ...newPayment, source: e.target.value })}
-                    className={`w-full p-4 bg-white border border-slate-200 ${UI_RADIUS.inner} text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
+                    className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500/10`}
                   >
                     <option value="cod">💵 Bayar di Tempat (Cash)</option>
                     <option value="transfer">🏦 Transfer</option>
@@ -319,14 +319,14 @@ function ProductModal({ product, onClose, onSave }) {
               <button
                 type="button"
                 onClick={addVendorPayment}
-                className={`w-full py-4 bg-blue-600 text-white font-semibold text-sm ${UI_RADIUS.inner} shadow-lg hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-2`}
+                className={`w-full py-4 bg-blue-600 text-white font-semibold text-sm rounded-2xl shadow-lg hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-2`}
               >
                 <Plus size={18} /> Tambah & Catat Transaksi
               </button>
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-2 mt-4">
+              <h4 className="text-[13px] font-semibold text-slate-700 flex items-center gap-2 mt-4">
                 <CreditCard size={14} /> Riwayat Pembayaran Vendor
               </h4>
               {(formData.vendorPayments || []).length === 0 ? (
@@ -368,38 +368,38 @@ function ProductModal({ product, onClose, onSave }) {
             </div>
           </div>
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Status Produk</label>
+            <label className="text-[13px] font-semibold text-slate-700">Status Produk</label>
             <select
               value={formData.status || 'aktif'}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             >
               <option value="aktif">Aktif (Tampil)</option>
               <option value="tidak_aktif">Tidak Aktif (Sembunyi)</option>
             </select>
           </div>
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Keterangan</label>
+            <label className="text-[13px] font-semibold text-slate-700">Keterangan</label>
             <textarea
               value={formData.keterangan || ''}
               onChange={(e) => setFormData({ ...formData, keterangan: e.target.value })}
               placeholder="Contoh: Dikirim vendor 5 April, catatan khusus produk..."
               rows={3}
-              className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 text-sm text-slate-700 resize-none`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 text-sm text-slate-700 resize-none`}
             />
           </div>
           <div className="pt-4 flex gap-3">
             <button
               type="button"
               onClick={onClose}
-              className={`flex-1 py-3.5 bg-slate-100 text-slate-600 ${UI_RADIUS.inner} font-bold text-sm hover:bg-slate-200 transition-all`}
+              className={`flex-1 h-12 bg-slate-100 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-all`}
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className={`flex-1 py-3.5 bg-blue-600 text-white ${UI_RADIUS.inner} font-bold text-sm shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed`}
+              className={`flex-1 h-12 bg-blue-600 text-white rounded-2xl font-bold text-sm shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed`}
             >
               {isSaving ? (
                 <>
@@ -626,127 +626,116 @@ function FinanceView({ transactions, products, selectedYear, setSelectedYear, is
     );
   }
 
+  const nowD = new Date();
+  const curMonthIdx = nowD.getFullYear() === selectedYear ? nowD.getMonth() : -1;
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 ${UI_RADIUS.outer} border border-slate-200 shadow-sm`}>
-        <div className="flex gap-2">
-          <div className="flex items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
-            <Calendar size={16} className="ml-2 text-slate-500" />
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-transparent text-sm font-bold text-slate-700 p-2 outline-none"
-            >
-              {years.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </div>
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="flex items-center gap-3">
+        <label className="flex h-12 items-center gap-2 rounded-2xl border border-slate-300 bg-white pl-4 pr-2">
+          <Calendar size={18} className="text-slate-500" aria-hidden="true" />
+          <span className="text-sm text-slate-500">Tahun</span>
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            aria-label="Pilih tahun"
+            className="h-10 bg-transparent pr-2 text-sm font-semibold text-slate-900 outline-none"
+          >
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className="relative col-span-2 overflow-hidden rounded-[22px] bg-blue-600 p-5 text-white md:col-span-1 md:p-6">
+          <p className="text-sm text-blue-100">Total keuntungan ({selectedYear})</p>
+          <p className="mt-1 font-display text-[28px] font-extrabold leading-tight tracking-tight tabular-nums md:text-3xl">{formatIDR(yearlyTotal.profit)}</p>
+          <DollarSign size={84} className="absolute -bottom-4 -right-3 text-white/10" aria-hidden="true" />
+        </div>
+        <div className="rounded-[22px] border border-slate-200 bg-white p-4 md:p-6">
+          <p className="text-[13px] text-slate-500">Omzet berhasil</p>
+          <p className="mt-1 font-display text-lg font-extrabold tracking-tight text-slate-900 tabular-nums md:text-2xl">{formatIDR(yearlyTotal.revenue)}</p>
+        </div>
+        <div className="rounded-[22px] border border-slate-200 bg-white p-4 md:p-6">
+          <p className="text-[13px] text-slate-500">Total transaksi</p>
+          <p className="mt-1 font-display text-lg font-extrabold tracking-tight text-slate-900 tabular-nums md:text-2xl">{yearlyTotal.totalTx} <span className="text-sm font-semibold text-slate-500">pesanan</span></p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className={`p-8 bg-slate-900 text-white ${UI_RADIUS.outer} shadow-xl relative overflow-hidden`}>
-          <div className="relative z-10">
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1">Total Keuntungan ({selectedYear})</p>
-            <p className="text-3xl font-semibold tracking-tighter">{formatIDR(yearlyTotal.profit)}</p>
-          </div>
-          <DollarSign size={80} className="absolute -bottom-4 -right-4 text-white/5" />
-        </div>
-        <div className={`p-8 bg-white ${UI_RADIUS.outer} border border-slate-200 shadow-sm`}>
-          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-emerald-600">Omzet Berhasil</p>
-          <p className="text-2xl font-semibold text-slate-900 tracking-tighter">{formatIDR(yearlyTotal.revenue)}</p>
-        </div>
-        <div className={`p-8 bg-white ${UI_RADIUS.outer} border border-slate-200 shadow-sm`}>
-          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-blue-600">Total Transaksi</p>
-          <p className="text-2xl font-semibold text-slate-900 tracking-tighter">{yearlyTotal.totalTx} Pesanan</p>
-        </div>
-      </div>
-
-      <div className={`bg-white ${UI_RADIUS.outer} border border-slate-200 shadow-sm overflow-hidden`}>
-        <div className="p-6 border-b border-slate-200 flex items-center gap-2">
-          <PieChart size={18} className="text-blue-600" />
-          <h4 className="text-sm font-bold text-slate-900">Rincian Laba Rugi Bulanan</h4>
+      <div>
+        <div className="flex items-center gap-2 px-1 py-3">
+          <PieChart size={18} className="text-blue-600" aria-hidden="true" />
+          <h4 className="font-display text-base font-bold text-slate-900">Rincian laba rugi bulanan</h4>
         </div>
 
         {/* Mobile View: Cards */}
-        <div className="grid grid-cols-1 gap-0 self-stretch md:hidden divide-y divide-slate-100">
+        <div className="space-y-2 md:hidden">
           {stats.map((s, i) => (
-            <div key={i} className={`p-5 space-y-4 hover:bg-slate-50/30 transition-colors ${s.profit > 0 ? '' : 'opacity-60'}`}>
-              <div className="flex justify-between items-center">
-                <span className="font-bold text-slate-700 text-sm">{s.monthName}</span>
+            <div key={i} className={`rounded-[18px] border border-slate-200 bg-white px-4 py-3.5 ${s.profit > 0 ? '' : 'opacity-70'}`}>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
+                  {s.monthName}
+                  {i === curMonthIdx && <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
+                </span>
                 {s.profit > 0 ? (
-                  <div className="flex items-center text-emerald-500 gap-1"><ArrowUpRight size={14} /><span className="text-[11px] font-bold uppercase tracking-tight">Profit</span></div>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-emerald-700">Profit</span>
                 ) : (
-                  <div className="text-slate-300 font-bold text-[11px]">-</div>
+                  <span className="text-xs font-semibold text-slate-400">-</span>
                 )}
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-50/50 p-3 rounded-lg border border-slate-200">
-                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Jumlah Item</p>
-                  <div className="flex gap-2">
-                    <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[11px] font-bold">{s.totalTx} Transaksi</span>
-                  </div>
-                </div>
-                <div className="bg-slate-50/50 p-3 rounded-lg border border-slate-200">
-                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Keuntungan</p>
-                  <p className="font-semibold text-slate-900 text-sm">{formatIDR(s.profit)}</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 pb-2 border-b border-slate-200">
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Transaksi</span>
-                  <span className="text-xs font-bold text-slate-700">{s.totalTx}</span>
-                </div>
-                <div className="flex flex-col text-right">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Terjual</span>
-                  <span className="text-xs font-semibold text-blue-600">{s.itemsSold} unit</span>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center pt-1 px-1">
-                <span className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">Total Omzet</span>
-                <span className="text-slate-600 font-bold text-sm tracking-tight">{formatIDR(s.revenue)}</span>
+              <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2">
+                <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Omzet</p><p className="text-sm font-semibold text-slate-800 tabular-nums">{formatIDR(s.revenue)}</p></div>
+                <div className="min-w-0 text-right"><p className="text-[11.5px] text-slate-500">Keuntungan</p><p className="text-sm font-bold text-emerald-700 tabular-nums">{formatIDR(s.profit)}</p></div>
+                <p className="text-[12.5px] text-slate-500">{s.totalTx} transaksi</p>
+                <p className="text-right text-[12.5px] text-slate-500">{s.itemsSold} terjual</p>
               </div>
             </div>
           ))}
         </div>
 
         {/* Desktop View: Table */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left min-w-[1000px]">
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+          <table className="w-full min-w-[640px] text-left">
             <thead>
-              <tr className="bg-slate-50/50 text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                <th className="px-6 py-4">Bulan</th>
-                <th className="px-6 py-4 text-center">Transaksi</th>
-                <th className="px-6 py-4 text-center text-blue-600">Terjual</th>
-                <th className="px-6 py-4">Omzet</th>
-                <th className="px-6 py-4">Keuntungan</th>
-                <th className="px-6 py-4 text-right">Status</th>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                <th className="px-5 py-3.5">Bulan</th>
+                <th className="px-4 py-3.5 text-center">Transaksi</th>
+                <th className="px-4 py-3.5 text-center">Terjual</th>
+                <th className="px-4 py-3.5 text-right">Omzet</th>
+                <th className="px-4 py-3.5 text-right">Keuntungan</th>
+                <th className="px-5 py-3.5 text-right">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {stats.map((s, i) => (
-                <tr key={i} className={`text-sm hover:bg-slate-50/30 transition-colors ${s.profit > 0 ? '' : 'opacity-60'}`}>
-                  <td className="px-6 py-4 font-bold text-slate-700">{s.monthName}</td>
-                  <td className="px-6 py-4 text-center">
-                    <span className="px-2 py-0.5 bg-slate-50 text-slate-600 rounded-md text-[11px] font-bold">{s.totalTx}</span>
+                <tr key={i} className={`text-sm transition-colors hover:bg-slate-50/60 ${s.profit > 0 ? '' : 'opacity-70'}`}>
+                  <td className="px-5 py-3.5 font-semibold text-slate-900">
+                    {s.monthName}
+                    {i === curMonthIdx && <span className="ml-2 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
                   </td>
-                  <td className="px-6 py-4 text-center">
-                    <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md text-[11px] font-semibold">{s.itemsSold}</span>
-                  </td>
-                  <td className="px-6 py-4 font-medium text-slate-500">{formatIDR(s.revenue)}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">{formatIDR(s.profit)}</td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-4 py-3.5 text-center tabular-nums text-slate-700">{s.totalTx}</td>
+                  <td className="px-4 py-3.5 text-center tabular-nums text-slate-700">{s.itemsSold}</td>
+                  <td className="px-4 py-3.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{formatIDR(s.revenue)}</td>
+                  <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900 whitespace-nowrap">{formatIDR(s.profit)}</td>
+                  <td className="px-5 py-3.5 text-right">
                     {s.profit > 0 ? (
-                      <div className="flex items-center justify-end text-emerald-500 gap-1"><ArrowUpRight size={14} /><span className="text-[11px] font-bold uppercase">Profit</span></div>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Profit</span>
                     ) : (
-                      <div className="flex items-center justify-end text-slate-300 gap-1">-</div>
+                      <span className="text-slate-400">-</span>
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-slate-200 bg-slate-50 text-sm font-bold text-slate-900">
+                <td className="px-5 py-3.5">Total {selectedYear}</td>
+                <td className="px-4 py-3.5 text-center tabular-nums">{yearlyTotal.totalTx}</td>
+                <td className="px-4 py-3.5 text-center tabular-nums">{yearlyTotal.itemsSold}</td>
+                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{formatIDR(yearlyTotal.revenue)}</td>
+                <td className="px-4 py-3.5 text-right tabular-nums whitespace-nowrap">{formatIDR(yearlyTotal.profit)}</td>
+                <td className="px-5 py-3.5"></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
