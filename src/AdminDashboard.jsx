@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -8,8 +8,9 @@ import {
   Plus, Download, FileText, Archive, EyeOff, CheckCircle2, Wallet, Bell, RefreshCw
 } from 'lucide-react';
 import { formatIDR, UI_RADIUS, MENU_OPTIONS, EXTRA_PERMISSIONS, UI_SPACING, UI_TEXT, UI_BUTTON } from './utils';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, AreaChart, Area } from 'recharts';
 import Footer from './Footer';
+
+const DashboardHome = lazy(() => import('./DashboardHome'));
 
 // --- SHARED COMPONENTS ---
 
@@ -1762,203 +1763,6 @@ function BalanceReport({ transactions, products, isLoading = false }) {
   );
 }
 
-// --- DASHBOARD CHARTS ---
-
-function DashboardCharts({ transactions, products }) {
-  const [range, setRange] = useState(6);
-
-  const chartData = useMemo(() => {
-    const data = [];
-    const now = new Date();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-    for (let i = range - 1; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const m = d.getMonth();
-      const y = d.getFullYear();
-
-      const monthTx = (transactions || []).filter(tx => {
-        const txD = tx.date instanceof Date ? tx.date : new Date(tx.date);
-        return txD.getMonth() === m && txD.getFullYear() === y;
-      });
-
-      let paid = 0;
-      let unpaid = 0;
-      let profit = 0;
-
-      monthTx.forEach(tx => {
-        if (tx.paymentStatus === 'Sudah Bayar') {
-          paid++;
-          (tx.items || []).forEach(item => {
-            const product = products?.find(p => p.id === item.id);
-            const cost = item.cost !== undefined ? item.cost : (product ? product.cost : (item.price * 0.8));
-            profit += (item.price - cost) * (item.qty || 0);
-          });
-        } else {
-          unpaid++;
-        }
-      });
-
-      data.push({
-        name: `${months[m]}`,
-        "Sudah Bayar": paid,
-        "Belum Bayar": unpaid,
-        profit: Math.round(profit)
-      });
-    }
-    return data;
-  }, [transactions, products, range]);
-
-  const CustomTooltip = ({ active, payload, label, mode }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-4 border border-slate-200 shadow-xl rounded-2xl animate-in fade-in zoom-in duration-200">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest mb-2">{label}</p>
-          {payload.map((entry, index) => (
-            <div key={index} className="flex items-center gap-3 mb-1">
-              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }}></div>
-              <p className="text-xs font-bold text-slate-700">
-                {entry.name}: <span className="text-slate-900">{mode === 'money' ? formatIDR(entry.value) : entry.value}</span>
-              </p>
-            </div>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h3 className={UI_TEXT.h2}>Analitik Performa</h3>
-          <p className="text-xs text-slate-500 font-medium tracking-tight">Tren transaksi dan pertumbuhan keuntungan</p>
-        </div>
-        <div className="flex bg-slate-100/50 p-1 rounded-lg border border-slate-200 w-full sm:w-auto overflow-x-auto">
-          {[3, 6, 12].map(n => (
-            <button
-              key={n}
-              onClick={() => setRange(n)}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${range === n ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
-            >
-              {n} Bulan
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Status Comparison Chart */}
-        <div className="bg-white p-6 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-            <div>
-              <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-[0.1em] mb-1">Status Pembayaran</p>
-              <h4 className="text-lg font-semibold text-slate-900 leading-tight">Perbandingan Transaksi</h4>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-blue-500 rounded-full shadow-sm"></div>
-                <span className="text-[11px] font-bold text-slate-500">Sudah Bayar</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-rose-500 rounded-full shadow-sm"></div>
-                <span className="text-[11px] font-bold text-slate-500">Belum Bayar</span>
-              </div>
-            </div>
-          </div>
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EAECF1" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: '#5B6472', fontSize: 11, fontWeight: '600' }} 
-                  dy={10}
-                />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: '#5B6472', fontSize: 11, fontWeight: '600' }} 
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Line 
-                  type="monotone" 
-                  dataKey="Sudah Bayar" 
-                  stroke="#2A4B8D" 
-                  strokeWidth={4} 
-                  dot={{ r: 4, fill: '#2A4B8D', strokeWidth: 2, stroke: '#fff' }} 
-                  activeDot={{ r: 6, strokeWidth: 0 }} 
-                  animationDuration={1500}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="Belum Bayar" 
-                  stroke="#B43B31" 
-                  strokeWidth={4} 
-                  dot={{ r: 4, fill: '#B43B31', strokeWidth: 2, stroke: '#fff' }} 
-                  activeDot={{ r: 6, strokeWidth: 0 }} 
-                  animationDuration={1500}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Profit Growth Chart */}
-        <div className="bg-white p-6 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-            <div>
-              <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-[0.1em] mb-1">Pertumbuhan Profit</p>
-              <h4 className="text-lg font-semibold text-slate-900 leading-tight">Total Profit Bersih</h4>
-            </div>
-            <div className="flex items-center px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full gap-1.5 self-start sm:self-center">
-              <TrendingUp size={12} />
-              <span className="text-[11px] font-semibold uppercase tracking-tight">Real-time</span>
-            </div>
-          </div>
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1F7A54" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#1F7A54" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EAECF1" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: '#5B6472', fontSize: 11, fontWeight: '600' }} 
-                  dy={10}
-                />
-                <YAxis 
-                  hide 
-                />
-                <Tooltip content={<CustomTooltip mode="money" />} />
-                <Area 
-                  type="monotone" 
-                  dataKey="profit" 
-                  stroke="#1F7A54" 
-                  strokeWidth={4} 
-                  fillOpacity={1} 
-                  fill="url(#colorProfit)" 
-                  animationDuration={2000}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// --- MAIN ADMIN LAYOUT ---
 export default function AdminDashboard({
   products, saveProduct, deleteProduct,
   users, setUsers, saveUser, deleteUser, settings, setSettings, saveSettings, mobileMenuOpen, setMobileMenuOpen,
@@ -2668,32 +2472,19 @@ export default function AdminDashboard({
           </header>
 
           {adminTab === 'dashboard' && (
-            <div className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${UI_SPACING.section}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <StatCard label="Total Transaksi" val={(transactions || []).length} icon={ShoppingCart} isLoading={isLoading} />
-                <StatCard label="Total Produk" val={(products || []).length} icon={Package} color="bg-emerald-50 text-emerald-600" isLoading={isLoading} />
-                <StatCard label="Total User" val={allUsers.length} icon={Users} color="bg-amber-50 text-amber-600" isLoading={isLoading} />
-              </div>
-
-              <DashboardCharts transactions={transactions} products={products} />
-
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <h2 className={UI_TEXT.h2}>Pesanan Terbaru</h2>
-                  <button onClick={() => setAdminTab('transactions')} className="text-blue-600 font-bold text-xs hover:underline bg-blue-50 px-3 py-1.5 rounded-lg transition-colors hover:bg-blue-100">Lihat Selengkapnya</button>
-                </div>
-                <div className={`bg-white border border-slate-200 shadow-sm overflow-hidden md:rounded-2xl`}>
-                  <TransactionList
-                    transactions={[...(transactions || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5)}
-                    products={products}
-                    isLoading={isLoading}
-                    onDetail={setSelectedTx}
-                    onEdit={setEditingTransaction}
-                    onDelete={handleDeleteTransaction}
-                    onToggleStatus={handleToggleStatus}
-                  />
-                </div>
-              </div>
+            <div className="animate-in fade-in duration-300">
+              <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-slate-100" aria-busy="true" />}>
+                <DashboardHome
+                  transactions={transactions}
+                  products={products}
+                  isLoading={isLoading}
+                  onOpenTx={setSelectedTx}
+                  onGoTab={(tab, status) => {
+                    if (status) setTxSelectedStatus(status);
+                    setAdminTab(tab);
+                  }}
+                />
+              </Suspense>
             </div>
           )}
 
