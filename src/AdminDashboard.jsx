@@ -2524,12 +2524,12 @@ export default function AdminDashboard({
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-slate-50 overflow-x-clip">
       {/* Sidebar */}
-      <aside aria-label="Menu admin" className={`fixed top-0 left-0 z-40 h-[100dvh] w-[288px] max-w-[85vw] bg-white border-r border-slate-200 px-4 pt-6 pb-4 md:px-5 transform transition-transform duration-300 md:translate-x-0 flex flex-col ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}>
+      <aside aria-label="Menu admin" className={`fixed top-0 left-0 z-40 h-[100dvh] w-[288px] max-w-[85vw] bg-[#1C2331] text-white px-4 pt-6 pb-4 md:px-5 transform transition-transform duration-300 md:translate-x-0 flex flex-col ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}>
         <div className="mb-6 flex items-center gap-3 px-2">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 font-display text-lg font-extrabold text-white" aria-hidden="true">{(settings.martName || 'M').trim().charAt(0).toUpperCase()}</div>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-lg font-extrabold leading-tight tracking-tight text-slate-900">{settings.martName || 'Mart Admin'}</h1>
-            <p className="truncate text-[13px] text-slate-500">Halo, <span className="font-semibold text-blue-600">{currentUserData?.name || 'Admin'}</span></p>
+            <h1 className="truncate font-display text-lg font-bold leading-tight tracking-tight text-white">{settings.martName || 'Mart Admin'}</h1>
+            <p className="truncate text-[13px] text-slate-300">Halo, <span className="font-semibold text-white">{currentUserData?.name || 'Admin'}</span></p>
           </div>
         </div>
         <nav className="flex-1 min-h-0 space-y-1 overflow-y-auto overscroll-contain pr-0.5">
@@ -2550,7 +2550,7 @@ export default function AdminDashboard({
                 key={m.id}
                 onClick={() => { setAdminTab(m.id); setMobileMenuOpen(false); }}
                 aria-current={adminTab === m.id ? 'page' : undefined}
-                className={`w-full flex items-center text-left gap-3 min-h-[48px] px-3.5 py-2.5 rounded-2xl transition-colors font-semibold text-[15px] ${adminTab === m.id ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+                className={`w-full flex items-center text-left gap-3 min-h-[48px] px-3.5 py-2.5 rounded-2xl transition-colors font-semibold text-[15px] ${adminTab === m.id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
               >
                 <div className="w-6 flex justify-center shrink-0">
                   <IconComponent size={20} strokeWidth={adminTab === m.id ? 2.2 : 1.8} />
@@ -2560,9 +2560,9 @@ export default function AdminDashboard({
             );
           })}
         </nav>
-        <div className="pt-3 mt-3 border-t border-slate-200 space-y-1.5 pb-[env(safe-area-inset-bottom)]">
-          <button onClick={onCustomerView} className="w-full flex items-center justify-center gap-2.5 h-12 rounded-2xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-colors"><Eye size={18} /> Lihat toko</button>
-          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2.5 h-12 rounded-2xl text-rose-700 hover:bg-rose-50 font-semibold text-sm transition-colors"><LogOut size={18} /> Keluar</button>
+        <div className="pt-3 mt-3 border-t border-white/10 space-y-1.5 pb-[env(safe-area-inset-bottom)]">
+          <button onClick={onCustomerView} className="w-full flex items-center justify-center gap-2.5 h-12 rounded-2xl bg-white/10 text-white hover:bg-white/15 font-semibold text-sm transition-colors"><Eye size={18} /> Lihat toko</button>
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2.5 h-12 rounded-2xl text-rose-300 hover:bg-white/10 font-semibold text-sm transition-colors"><LogOut size={18} /> Keluar</button>
         </div>
       </aside>
 
