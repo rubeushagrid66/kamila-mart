@@ -463,16 +463,16 @@ function UserModal({ user, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className={`bg-white w-full max-w-lg ${UI_RADIUS.outer} shadow-2xl overflow-hidden animate-in zoom-in duration-300`}>
-        <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-white z-10">
-          <h3 className="font-bold text-slate-900">{user ? 'Edit User' : 'Tambah User Baru'}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 transition-colors"><X size={20} /></button>
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+      <div className={`bg-white w-full max-w-lg rounded-t-[24px] sm:rounded-[24px] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 sm:zoom-in duration-300`}>
+        <div className="px-5 py-3 sm:px-6 border-b border-slate-200 flex justify-between items-center bg-white z-10">
+          <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-900">{user ? 'Edit User' : 'Tambah User Baru'}</h3>
+          <button onClick={onClose} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center hover:bg-slate-100 rounded-xl text-slate-500 transition-colors"><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-5 max-h-[85dvh] overflow-y-auto">
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Nama Lengkap</label>
+            <label className="text-[13px] font-semibold text-slate-700">Nama Lengkap</label>
             <input
               value={formData.name}
               onChange={(e) => {
@@ -480,13 +480,13 @@ function UserModal({ user, onClose, onSave }) {
                 setErrors({ ...errors, name: '' });
               }}
               placeholder="Masukkan nama lengkap"
-              className={`w-full p-4 bg-slate-50 border ${errors.name ? 'border-rose-400' : 'border-slate-200'} ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border ${errors.name ? 'border-rose-400' : 'border-slate-200'} rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
-            {errors.name && <p className="text-[11px] text-rose-500 font-bold ml-1">{errors.name}</p>}
+            {errors.name && <p className="text-xs text-rose-700 font-semibold ml-1">{errors.name}</p>}
           </div>
 
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Username</label>
+            <label className="text-[13px] font-semibold text-slate-700">Username</label>
             <input
               value={formData.username}
               onChange={(e) => {
@@ -494,13 +494,13 @@ function UserModal({ user, onClose, onSave }) {
                 setErrors({ ...errors, username: '' });
               }}
               placeholder="Username akun"
-              className={`w-full p-4 bg-slate-50 border ${errors.username ? 'border-rose-400' : 'border-slate-200'} ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border ${errors.username ? 'border-rose-400' : 'border-slate-200'} rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
-            {errors.username && <p className="text-[11px] text-rose-500 font-bold ml-1">{errors.username}</p>}
+            {errors.username && <p className="text-xs text-rose-700 font-semibold ml-1">{errors.username}</p>}
           </div>
 
           <div className="space-y-2">
-            <label className={UI_TEXT.label}>Password</label>
+            <label className="text-[13px] font-semibold text-slate-700">Password</label>
             <input
               type="password"
               value={formData.password}
@@ -509,51 +509,51 @@ function UserModal({ user, onClose, onSave }) {
                 setErrors({ ...errors, password: '' });
               }}
               placeholder="Password akun"
-              className={`w-full p-4 bg-slate-50 border ${errors.password ? 'border-rose-400' : 'border-slate-200'} ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
+              className={`w-full min-h-[48px] px-4 py-3 bg-slate-50 border ${errors.password ? 'border-rose-400' : 'border-slate-200'} rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/10 font-bold text-sm text-slate-900`}
             />
-            {errors.password && <p className="text-[11px] text-rose-500 font-bold ml-1">{errors.password}</p>}
+            {errors.password && <p className="text-xs text-rose-700 font-semibold ml-1">{errors.password}</p>}
           </div>
 
           <div className="space-y-4 pt-4 border-t border-slate-200">
-            <p className={UI_TEXT.label}>Hak Akses Modul</p>
+            <p className="text-[13px] font-semibold text-slate-700">Hak Akses Modul</p>
             <div className="grid grid-cols-2 gap-3">
               {['dashboard', 'transactions', 'products', 'finance', 'profit_report', 'balance_report', 'settings', 'users'].map(perm => (
-                <label key={perm} className={`flex items-center gap-3 p-3 border ${formData.permissions.includes(perm) ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200'} ${UI_RADIUS.inner} cursor-pointer group transition-all`}>
+                <label key={perm} className={`flex items-center gap-3 min-h-[48px] px-3 py-2 border ${formData.permissions.includes(perm) ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200'} rounded-2xl cursor-pointer group transition-all`}>
                   <input
                     type="checkbox"
                     checked={formData.permissions.includes(perm)}
                     onChange={() => togglePermission(perm)}
-                    className="w-4 h-4 accent-blue-600 rounded"
+                    className="w-5 h-5 accent-blue-600 rounded"
                   />
-                  <span className={`text-[11px] font-bold uppercase tracking-tight ${formData.permissions.includes(perm) ? 'text-blue-600' : 'text-slate-500'}`}>{perm.replace(/_/g, ' ')}</span>
+                  <span className={`text-[13px] font-semibold capitalize ${formData.permissions.includes(perm) ? 'text-blue-700' : 'text-slate-600'}`}>{perm.replace(/_/g, ' ')}</span>
                 </label>
               ))}
             </div>
           </div>
 
           <div className="space-y-4 pt-4 border-t border-slate-200">
-            <p className={UI_TEXT.label}>Hak Akses Khusus</p>
+            <p className="text-[13px] font-semibold text-slate-700">Hak Akses Khusus</p>
             <div className="grid grid-cols-1 gap-3">
               {EXTRA_PERMISSIONS.map(cap => (
-                <label key={cap.id} className={`flex items-center gap-3 p-3 border ${formData.permissions.includes(cap.id) ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200'} ${UI_RADIUS.inner} cursor-pointer group transition-all`}>
+                <label key={cap.id} className={`flex items-center gap-3 min-h-[48px] px-3 py-2 border ${formData.permissions.includes(cap.id) ? 'border-blue-500 bg-blue-50/30' : 'border-slate-200'} rounded-2xl cursor-pointer group transition-all`}>
                   <input
                     type="checkbox"
                     checked={formData.permissions.includes(cap.id)}
                     onChange={() => togglePermission(cap.id)}
-                    className="w-4 h-4 accent-blue-600 rounded"
+                    className="w-5 h-5 accent-blue-600 rounded"
                   />
-                  <span className={`text-[11px] font-bold ${formData.permissions.includes(cap.id) ? 'text-blue-600' : 'text-slate-500'}`}>{cap.label}</span>
+                  <span className={`text-[13px] font-semibold ${formData.permissions.includes(cap.id) ? 'text-blue-700' : 'text-slate-600'}`}>{cap.label}</span>
                 </label>
               ))}
             </div>
           </div>
 
-          <div className="pt-6 flex gap-3">
-            <button type="button" onClick={onClose} className="flex-1 py-4 text-slate-500 font-bold text-sm hover:bg-slate-50 rounded-lg transition-all">Batal</button>
+          <div className="pt-4 flex gap-3">
+            <button type="button" onClick={onClose} className="flex-1 h-12 text-slate-600 font-semibold text-sm hover:bg-slate-100 bg-slate-50 rounded-2xl transition-all">Batal</button>
             <button
               type="submit"
               disabled={isSaving}
-              className={`flex-[2] py-4 bg-blue-600 text-white ${UI_RADIUS.inner} font-bold text-sm shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed`}
+              className={`flex-[2] h-12 bg-blue-600 text-white rounded-2xl font-semibold text-sm hover:bg-blue-700 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed`}
             >
               {isSaving ? (
                 <>
@@ -2844,175 +2844,169 @@ export default function AdminDashboard({
 
           {adminTab === 'users' && (
             <div className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${UI_SPACING.section}`}>
-              <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-4">
-                <button onClick={() => setIsAddingUser(true)} className={`${UI_BUTTON.base} ${UI_BUTTON.primary} ${UI_RADIUS.inner} w-full sm:w-auto`}>
-                  <Plus size={18} /> User Baru
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-slate-500"><span className="font-display text-xl font-extrabold text-slate-900">{allUsers.length}</span> user</p>
+                <button onClick={() => setIsAddingUser(true)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.99] transition">
+                  <Plus size={18} /> User baru
                 </button>
               </div>
 
-              <div className={`bg-white border border-slate-200 shadow-sm overflow-hidden md:rounded-2xl`}>
-                {isLoading ? (
-                  <TableSkeleton rows={5} cols={4} />
-                ) : (
-                  <>
-                    <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left border-collapse min-w-[800px]">
-                    <thead>
-                      <tr className="bg-slate-50/50 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200">
-                        <th className="py-4 px-6">No</th>
-                        <th className="py-4 px-6">Nama</th>
-                        <th className="py-4 px-6">Username</th>
-                        <th className="py-4 px-6">Hak Akses</th>
-                        <th className="py-4 px-6 text-center">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {allUsers.map((u, idx) => (
-                        <tr key={u.id} className="text-sm hover:bg-slate-50/50 transition-colors group">
-                          <td className="py-4 px-6 text-slate-500 font-medium">{idx + 1}</td>
-                          <td className="py-4 px-6 font-bold text-slate-900">
-                            <div className="flex items-center gap-2">
-                              {u.name}
-                              {u.isAuthAccount && (
-                                <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-semibold uppercase tracking-tighter">Akun Login</span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="py-4 px-6 font-mono text-[11px] text-slate-500">@{u.username}</td>
-                          <td className="py-4 px-6">
-                            <div className="flex flex-wrap gap-1">
-                              {(u.permissions || []).map(p => (
-                                <span key={p} className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md text-[10px] font-semibold uppercase tracking-tighter">{p.replace(/_/g, ' ')}</span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-4 px-6 text-center">
-                            {u.isAuthAccount ? (
-                              <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Akun Sistem</span>
-                            ) : (
-                              <div className="flex justify-center gap-2">
-                                <button onClick={() => setEditingUser(u)} className="p-2 text-slate-300 hover:text-blue-600 hover:bg-white rounded-lg transition-all"><Edit size={16} /></button>
-                                <button onClick={() => handleDeleteUser(u.id)} className="p-2 text-slate-300 hover:text-rose-600 hover:bg-white rounded-lg transition-all"><Trash2 size={16} /></button>
-                              </div>
-                            )}
-                          </td>
+              {isLoading ? (
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><TableSkeleton rows={5} cols={4} /></div>
+              ) : (
+                <>
+                  {/* Desktop Table View */}
+                  <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+                    <table className="w-full min-w-[720px] border-collapse text-left">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                          <th className="px-5 py-3.5">No</th>
+                          <th className="px-3 py-3.5">Nama</th>
+                          <th className="px-3 py-3.5">Username</th>
+                          <th className="px-3 py-3.5">Hak akses</th>
+                          <th className="px-4 py-3.5 text-center">Aksi</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile Card View */}
-                <div className="md:hidden divide-y divide-slate-100">
-                  {allUsers.map(u => (
-                    <div key={u.id} className="p-5 flex flex-col gap-4">
-                      <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
-                            <Users size={18} />
-                          </div>
-                          <div>
-                            <h3 className="font-semibold text-slate-900 text-sm leading-tight flex items-center gap-2">
-                              {u.name}
-                              {u.isAuthAccount && (
-                                <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-semibold uppercase tracking-tighter">Akun Login</span>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {allUsers.map((u, idx) => (
+                          <tr key={u.id} className="text-sm transition-colors hover:bg-slate-50/60">
+                            <td className="px-5 py-3.5 tabular-nums text-slate-500">{idx + 1}</td>
+                            <td className="px-3 py-3.5 font-semibold text-slate-900">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {u.name}
+                                {u.isAuthAccount && <span className="whitespace-nowrap rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Akun login</span>}
+                              </div>
+                            </td>
+                            <td className="px-3 py-3.5 font-mono text-xs text-slate-600">@{u.username}</td>
+                            <td className="px-3 py-3.5">
+                              <div className="flex flex-wrap gap-1.5">
+                                {(u.permissions || []).map(pm => (
+                                  <span key={pm} className="whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-0.5 text-[11.5px] font-semibold capitalize text-slate-700">{pm.replace(/_/g, ' ')}</span>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3.5 text-center">
+                              {u.isAuthAccount ? (
+                                <span className="text-xs font-semibold text-slate-500">Akun sistem</span>
+                              ) : (
+                                <div className="flex justify-center gap-1.5">
+                                  <button onClick={() => setEditingUser(u)} aria-label={`Edit ${u.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition-colors"><Edit size={18} /></button>
+                                  <button onClick={() => handleDeleteUser(u.id)} aria-label={`Hapus ${u.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"><Trash2 size={18} /></button>
+                                </div>
                               )}
-                            </h3>
-                            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">@{u.username}</p>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile Card View */}
+                  <div className="space-y-2.5 md:hidden">
+                    {allUsers.map(u => (
+                      <div key={u.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Users size={18} aria-hidden="true" /></div>
+                            <div className="min-w-0">
+                              <h3 className="flex flex-wrap items-center gap-2 text-[15.5px] font-semibold leading-tight text-slate-900">
+                                {u.name}
+                                {u.isAuthAccount && <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Akun login</span>}
+                              </h3>
+                              <p className="font-mono text-xs text-slate-500">@{u.username}</p>
+                            </div>
+                          </div>
+                          {u.isAuthAccount ? (
+                            <span className="pt-1 text-xs font-semibold text-slate-500">Akun sistem</span>
+                          ) : (
+                            <div className="flex shrink-0 gap-1.5">
+                              <button onClick={() => setEditingUser(u)} aria-label={`Edit ${u.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600"><Edit size={18} /></button>
+                              <button onClick={() => handleDeleteUser(u.id)} aria-label={`Hapus ${u.name}`} className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700"><Trash2 size={18} /></button>
+                            </div>
+                          )}
+                        </div>
+                        <div className="mt-3 border-t border-slate-100 pt-3">
+                          <p className="mb-1.5 text-[11.5px] text-slate-500">Hak akses</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {(u.permissions || []).map(pm => (
+                              <span key={pm} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11.5px] font-semibold capitalize text-slate-700">{pm.replace(/_/g, ' ')}</span>
+                            ))}
                           </div>
                         </div>
-                        {u.isAuthAccount ? (
-                          <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest pt-1">Akun Sistem</span>
-                        ) : (
-                          <div className="flex gap-1">
-                            <button onClick={() => setEditingUser(u)} className="p-2 bg-slate-50 text-blue-600 rounded-lg"><Edit size={16} /></button>
-                            <button onClick={() => handleDeleteUser(u.id)} className="p-2 bg-rose-50 text-rose-600 rounded-lg"><Trash2 size={16} /></button>
-                          </div>
-                        )}
                       </div>
-                      <div className="space-y-2 pt-4 border-t border-slate-200">
-                        <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Hak Akses</p>
-                        <div className="flex flex-wrap gap-1">
-                          {(u.permissions || []).map(p => (
-                            <span key={p} className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md text-[10px] font-semibold uppercase tracking-tighter">{p.replace(/_/g, ' ')}</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
                     ))}
                   </div>
                 </>
               )}
             </div>
-          </div>
-        )}
+          )}
 
           {adminTab === 'settings' && (
             <div className={`animate-in fade-in slide-in-from-bottom-4 duration-500 ${UI_SPACING.section}`}>
-              <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-4">
-                <button onClick={handleSettingsSave} className={`${UI_BUTTON.base} ${UI_BUTTON.primary} ${UI_RADIUS.inner} w-full sm:w-auto`}>
-                  <Download size={18} /> Simpan Perubahan
+              <div className="flex justify-end">
+                <button onClick={handleSettingsSave} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.99] transition sm:w-auto">
+                  <Download size={18} /> Simpan perubahan
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8`}>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Archive size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-blue-50 text-blue-600 rounded-xl"><Archive size={18} /></div>
                       Identitas Toko
                     </h3>
                     <div className="space-y-5">
                       <div className="space-y-1.5">
-                        <label className={UI_TEXT.label}>Nama Mart</label>
+                        <label className="text-[13px] font-semibold text-slate-700">Nama Mart</label>
                         <input
                           value={settings.martName}
                           onChange={(e) => setSettings({ ...settings, martName: e.target.value })}
-                          className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
+                          className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className={UI_TEXT.label}>WhatsApp Admin</label>
+                        <label className="text-[13px] font-semibold text-slate-700">WhatsApp Admin</label>
                         <input
                           value={settings.adminPhone}
                           onChange={(e) => setSettings({ ...settings, adminPhone: e.target.value })}
-                          className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
+                          className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
                         />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8`}>
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-amber-50 text-amber-600 rounded-lg"><DollarSign size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-amber-50 text-amber-600 rounded-xl"><DollarSign size={18} /></div>
                       Informasi Pembayaran (Transfer Bank)
                     </h3>
                     <div className="space-y-5">
                       <div className="space-y-1.5">
-                        <label className={UI_TEXT.label}>Nama Bank</label>
+                        <label className="text-[13px] font-semibold text-slate-700">Nama Bank</label>
                         <input
                           value={settings.bankName}
                           onChange={(e) => setSettings({ ...settings, bankName: e.target.value })}
-                          className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
+                          className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <label className={UI_TEXT.label}>No. Rekening</label>
+                          <label className="text-[13px] font-semibold text-slate-700">No. Rekening</label>
                           <input
                             value={settings.bankAccountNumber}
                             onChange={(e) => setSettings({ ...settings, bankAccountNumber: e.target.value })}
-                            className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
+                            className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <label className={UI_TEXT.label}>Atas Nama</label>
+                          <label className="text-[13px] font-semibold text-slate-700">Atas Nama</label>
                           <input
                             value={settings.bankAccountName}
                             onChange={(e) => setSettings({ ...settings, bankAccountName: e.target.value })}
-                            className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
+                            className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-medium`}
                           />
                         </div>
                       </div>
@@ -3020,17 +3014,17 @@ export default function AdminDashboard({
                   </div>
                 </div>
 
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8 text-rose-600`}>
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6 text-rose-600`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-rose-50 text-rose-600 rounded-lg"><TrendingUp size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-rose-50 text-rose-600 rounded-xl"><TrendingUp size={18} /></div>
                       Perbaikan Data
                     </h3>
                     <div className="space-y-4">
-                      <p className="text-xs text-slate-500 leading-relaxed font-medium">Temukan dan perbaiki kesalahan umum pada data, seperti tahun yang salah (contoh: 2825 menjadi 2025).</p>
+                      <p className="text-[13px] text-slate-600 leading-relaxed">Temukan dan perbaiki kesalahan umum pada data, seperti tahun yang salah (contoh: 2825 menjadi 2025).</p>
                       <button
                         onClick={repairYearTypos}
-                        className="w-full py-4 px-6 bg-blue-50 text-blue-600 font-bold text-sm rounded-lg hover:bg-blue-100 transition-all flex items-center justify-center gap-2 border border-blue-100 active:scale-95"
+                        className="w-full min-h-[48px] px-5 py-2.5 bg-blue-50 text-blue-600 font-bold text-sm rounded-2xl hover:bg-blue-100 transition-all flex items-center justify-center gap-2 border border-blue-100 active:scale-95"
                       >
                         <CheckCircle2 size={18} /> Perbaiki Kesalahan Tahun (28xx)
                       </button>
@@ -3038,102 +3032,105 @@ export default function AdminDashboard({
                   </div>
                 </div>
 
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8`}>
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><RefreshCw size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-emerald-50 text-emerald-600 rounded-xl"><RefreshCw size={18} /></div>
                       Auto-Deployment (Vercel)
                     </h3>
                     <div className="space-y-4">
-                      <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-lg">
+                      <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl">
                         <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm"></div>
-                        <p className="text-xs font-semibold text-emerald-600 uppercase tracking-widest">{settings.vercelDeployHook ? 'Hook Terhubung' : 'Pipa Deploy Aktif'}</p>
+                        <p className="text-[13px] font-semibold text-emerald-700">{settings.vercelDeployHook ? 'Hook Terhubung' : 'Pipa Deploy Aktif'}</p>
                       </div>
                       
                       <div className="space-y-3 pt-2">
-                        <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <div className="flex items-center justify-between gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
                           <div>
-                            <p className="text-xs font-bold text-slate-900">Auto-Deploy (Trigger Hook)</p>
-                            <p className="text-[11px] text-slate-500">Picu build Vercel otomatis jika data dashboard berubah.</p>
+                            <p className="text-sm font-semibold text-slate-900">Auto-Deploy (Trigger Hook)</p>
+                            <p className="text-xs text-slate-500">Picu build Vercel otomatis jika data dashboard berubah.</p>
                           </div>
                           <button 
                             onClick={() => setSettings({ ...settings, autoDeploy: !settings.autoDeploy })}
-                            className={`w-12 h-6 rounded-full transition-all relative ${settings.autoDeploy ? 'bg-blue-600' : 'bg-slate-300'}`}
+                            role="switch"
+                            aria-checked={!!settings.autoDeploy}
+                            aria-label="Auto-Deploy"
+                            className={`w-14 h-8 shrink-0 rounded-full transition-all relative ${settings.autoDeploy ? 'bg-blue-600' : 'bg-slate-300'}`}
                           >
-                            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.autoDeploy ? 'left-7' : 'left-1'}`}></div>
+                            <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-all ${settings.autoDeploy ? 'left-7' : 'left-1'}`}></div>
                           </button>
                         </div>
                         
                         <div className="space-y-1.5">
-                          <label className={UI_TEXT.label}>Vercel Deploy Hook URL</label>
+                          <label className="text-[13px] font-semibold text-slate-700">Vercel Deploy Hook URL</label>
                           <input
                             placeholder="https://api.vercel.com/v1/integrations/deploy/..."
                             value={settings.vercelDeployHook || ''}
                             onChange={(e) => setSettings({ ...settings, vercelDeployHook: e.target.value })}
-                            className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-sm font-mono`}
+                            className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-sm font-mono`}
                           />
                         </div>
                       </div>
 
-                      <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-                        <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest mb-2">Perintah Git Manual:</p>
+                      <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                        <p className="text-[13px] font-semibold text-slate-700 mb-2">Perintah Git Manual:</p>
                         <code className="text-[11px] font-mono font-bold text-blue-600 bg-white px-2 py-1 rounded border border-slate-200 block truncate">npm run deploy</code>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8`}>
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><MessageCircle size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-blue-50 text-blue-600 rounded-xl"><MessageCircle size={18} /></div>
                       Notifikasi Telegram (Bot)
                     </h3>
                     <div className="space-y-5">
                       <div className="space-y-1.5">
-                        <label className={UI_TEXT.label}>Telegram Bot Token</label>
+                        <label className="text-[13px] font-semibold text-slate-700">Telegram Bot Token</label>
                         <input
                           type="password"
                           placeholder="Contoh: 123456789:ABCdef..."
                           value={settings.telegramBotToken || ''}
                           onChange={(e) => setSettings({ ...settings, telegramBotToken: e.target.value })}
-                          className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-mono`}
+                          className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-mono`}
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className={UI_TEXT.label}>Telegram Chat ID (Admin)</label>
+                        <label className="text-[13px] font-semibold text-slate-700">Telegram Chat ID (Admin)</label>
                         <input
                           placeholder="Contoh: 987654321"
                           value={settings.telegramChatId || ''}
                           onChange={(e) => setSettings({ ...settings, telegramChatId: e.target.value })}
-                          className={`w-full p-4 bg-slate-50 border border-slate-200 ${UI_RADIUS.inner} outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-mono`}
+                          className={`w-full min-h-[48px] px-4 py-3 bg-white border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500/20 transition-all text-sm font-mono`}
                         />
                       </div>
-                      <p className="text-[11px] text-slate-500 leading-relaxed font-medium">Buka <a href="https://t.me/botfather" target="_blank" className="text-blue-600 underline">@BotFather</a> untuk membuat bot dan <a href="https://t.me/userinfobot" target="_blank" className="text-blue-600 underline">@userinfobot</a> untuk mendapatkan Chat ID Anda.</p>
+                      <p className="text-xs text-slate-600 leading-relaxed">Buka <a href="https://t.me/botfather" target="_blank" className="text-blue-600 underline">@BotFather</a> untuk membuat bot dan <a href="https://t.me/userinfobot" target="_blank" className="text-blue-600 underline">@userinfobot</a> untuk mendapatkan Chat ID Anda.</p>
                     </div>
                   </div>
                 </div>
 
-                <div className={`bg-white ${UI_SPACING.card} ${UI_RADIUS.outer} border border-slate-200 shadow-sm space-y-8`}>
+                <div className={`bg-white p-5 sm:p-6 rounded-[22px] border border-slate-200 space-y-6`}>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-3">
-                      <div className="p-2 bg-rose-50 text-rose-600 rounded-lg"><Trash2 size={18} /></div>
+                    <h3 className="font-display text-base font-extrabold text-slate-900 mb-5 flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center bg-rose-50 text-rose-600 rounded-xl"><Trash2 size={18} /></div>
                       Pengelolaan Data
                     </h3>
                     <div className="space-y-4">
-                      <p className="text-xs text-slate-500 leading-relaxed font-medium">Gunakan tombol di bawah untuk menghapus seluruh data transaksi dari sistem. Aksi ini tidak dapat dibatalkan.</p>
+                      <p className="text-[13px] text-slate-600 leading-relaxed">Gunakan tombol di bawah untuk menghapus seluruh data transaksi dari sistem. Aksi ini tidak dapat dibatalkan.</p>
                       <button
                         onClick={clearAllTransactions}
-                        className="w-full py-4 px-6 bg-rose-50 text-rose-600 font-bold text-sm rounded-lg hover:bg-rose-100 transition-all flex items-center justify-center gap-2 border border-rose-100 active:scale-95"
+                        className="w-full min-h-[48px] px-5 py-2.5 bg-rose-50 text-rose-600 font-bold text-sm rounded-2xl hover:bg-rose-100 transition-all flex items-center justify-center gap-2 border border-rose-100 active:scale-95"
                       >
                         <Trash2 size={18} /> Hapus Seluruh Data Transaksi
                       </button>
 
                       <div className="pt-4 mt-4 border-t border-slate-200/50">
-                        <p className="text-xs text-slate-500 leading-relaxed font-medium mb-4">Hapus seluruh inventaris produk. Gunakan ini jika ingin mereset daftar produk dari awal.</p>
+                        <p className="text-[13px] text-slate-600 leading-relaxed mb-4">Hapus seluruh inventaris produk. Gunakan ini jika ingin mereset daftar produk dari awal.</p>
                         <button
                           onClick={clearAllProducts}
-                          className="w-full py-4 px-6 bg-slate-50 text-slate-600 font-bold text-sm rounded-lg hover:bg-slate-100 transition-all flex items-center justify-center gap-2 border border-slate-200 active:scale-95"
+                          className="w-full min-h-[48px] px-5 py-2.5 bg-slate-50 text-slate-600 font-bold text-sm rounded-2xl hover:bg-slate-100 transition-all flex items-center justify-center gap-2 border border-slate-200 active:scale-95"
                         >
                           <Package size={18} /> Hapus Seluruh Data Produk
                         </button>
