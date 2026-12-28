@@ -2640,7 +2640,7 @@ export default function AdminDashboard({
                     {adminTab === 'dashboard' ? `(${(transactions || []).length})` : adminTab === 'transactions' ? `(${filteredTransactions.length})` : ''}
                   </span>
                 </h2>
-                <p className={`${UI_TEXT.caption} truncate`}>Kelola operasional mart Anda dengan efisien.</p>
+                <p className={`${UI_TEXT.caption} truncate`}>Kelola operasional dengan mudah dan efisien.</p>
               </div>
               <button onClick={() => setMobileMenuOpen(true)} className={`p-3 bg-white ${UI_RADIUS.inner} border border-slate-200 md:hidden shadow-sm text-slate-600 active:scale-95 transition-all shrink-0`}><Menu size={24} /></button>
             </div>
