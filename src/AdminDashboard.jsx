@@ -1039,7 +1039,7 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
               <th className="px-2 py-3.5 text-right">Marbot</th>
               <th className="px-2 py-3.5 text-right">Mushola</th>
               <th className="px-2 py-3.5 text-right">Internal</th>
-              <th className="px-2 py-3.5 w-full">Catatan</th>
+              <th className="px-2 py-3.5 w-[32%]">Catatan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -1059,7 +1059,7 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                 <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-emerald-700 whitespace-nowrap">{formatIDR(s.profit * (s.marbotPercent / 100))}</td>
                 <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-amber-700 whitespace-nowrap">{formatIDR(s.profit * (s.musholaPercent / 100))}</td>
                 <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(s.profit * (s.internalPercent / 100))}</td>
-                <td className="px-2 py-3 min-w-[260px] w-full align-top">{noteInput(s)}</td>
+                <td className="px-2 py-3 min-w-[240px] w-[32%] align-top">{noteInput(s)}</td>
               </tr>
             ))}
           </tbody>
