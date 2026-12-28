@@ -744,6 +744,78 @@ function FinanceView({ transactions, products, selectedYear, setSelectedYear, is
 }
 
 // --- PROFIT REPORT VIEW ---
+// Kolom catatan: kotak tulis multi-baris, melebar otomatis, tersimpan otomatis (debounce)
+const NOTE_MAX = 500;
+function NoteField({ id, label, value, canEdit, onSave }) {
+  const [text, setText] = useState(value || '');
+  const [focused, setFocused] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | pending | saved
+  const taRef = useRef(null);
+  const timer = useRef(null);
+  const latest = useRef({ text: value || '', dirty: false });
+  const saveRef = useRef(onSave);
+  saveRef.current = onSave;
+
+  // ikuti data dari server selama user tidak sedang mengetik
+  useEffect(() => {
+    if (!focused && !latest.current.dirty) { setText(value || ''); latest.current.text = value || ''; }
+  }, [value, focused]);
+
+  const grow = () => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  };
+  useEffect(grow, [text, focused]);
+
+  const flush = () => {
+    clearTimeout(timer.current);
+    if (!latest.current.dirty) return;
+    latest.current.dirty = false;
+    saveRef.current(id, { notes: latest.current.text });
+    setStatus('saved');
+  };
+  // simpan sisa ketikan saat komponen ditutup
+  useEffect(() => () => { clearTimeout(timer.current); if (latest.current.dirty) saveRef.current(id, { notes: latest.current.text }); }, [id]);
+
+  const onChange = (e) => {
+    const v = e.target.value.slice(0, NOTE_MAX);
+    setText(v);
+    latest.current = { text: v, dirty: true };
+    setStatus('pending');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, 600);
+  };
+
+  return (
+    <div>
+      <textarea
+        ref={taRef}
+        rows={2}
+        disabled={!canEdit}
+        aria-label={label}
+        title={!canEdit ? 'Anda tidak memiliki izin untuk mengubah catatan' : undefined}
+        maxLength={NOTE_MAX}
+        value={text}
+        placeholder={canEdit ? 'Tambah catatan...' : 'Terkunci'}
+        onChange={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => { setFocused(false); flush(); }}
+        className={`block w-full resize-none overflow-hidden rounded-xl border px-3 py-2.5 text-sm leading-6 outline-none transition-[border-color,box-shadow] [overflow-wrap:anywhere] min-h-[56px] ${canEdit ? 'bg-white border-slate-300 text-slate-900 focus:border-blue-600 focus:ring-4 focus:ring-blue-100' : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'}`}
+      />
+      {canEdit && focused && (
+        <div className="mt-1.5 flex items-center justify-between text-[12px] text-slate-500" aria-live="polite">
+          <span className={`inline-flex items-center gap-1 font-semibold ${status === 'pending' ? 'text-slate-500' : 'text-emerald-700'}`}>
+            {status === 'pending' ? 'Menyimpan…' : <><CheckCircle2 size={13} aria-hidden="true" /> Tersimpan otomatis</>}
+          </span>
+          <span className="tabular-nums">{text.length}/{NOTE_MAX}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyReport, settings, saveSettings, selectedYear, setSelectedYear, isLoading = false, canEditNotes = false }) {
   const [editingMonthFormula, setEditingMonthFormula] = useState(null);
   const [editingFormula, setEditingFormula] = useState(false);
@@ -890,15 +962,7 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
     setEditingMonthFormula(s);
   };
   const noteInput = (s) => (
-    <input
-      disabled={!canEditNotes}
-      aria-label={`Catatan ${s.monthName}`}
-      title={!canEditNotes ? 'Anda tidak memiliki izin untuk mengubah catatan' : undefined}
-      className={`w-full h-11 px-3 rounded-xl border text-sm outline-none transition-colors ${canEditNotes ? 'bg-white border-slate-300 focus:border-blue-400' : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'}`}
-      placeholder={canEditNotes ? 'Tambah catatan...' : 'Terkunci'}
-      value={s.notes}
-      onChange={(e) => saveMonthlyReport(s.id, { notes: e.target.value })}
-    />
+    <NoteField id={s.id} label={`Catatan ${s.monthName}`} value={s.notes} canEdit={canEditNotes} onSave={saveMonthlyReport} />
   );
   const nowD = new Date();
   const curMonthIdx = nowD.getFullYear() === selectedYear ? nowD.getMonth() : -1;
@@ -975,27 +1039,27 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
               <th className="px-2 py-3.5 text-right">Marbot</th>
               <th className="px-2 py-3.5 text-right">Mushola</th>
               <th className="px-2 py-3.5 text-right">Internal</th>
-              <th className="px-3 py-3.5">Catatan</th>
+              <th className="px-2 py-3.5 w-full">Catatan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {stats.map((s) => (
               <tr key={s.id} className="text-sm transition-colors hover:bg-slate-50/60">
-                <td className="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap align-top">
+                <td className="px-3 pb-3 pt-[22px] font-semibold text-slate-900 whitespace-nowrap align-top">
                   <div>{s.monthName}</div>
                   {s.id === `${selectedYear}-${curMonthIdx}` && <span className="mt-1 inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
                 </td>
-                <td className="px-2 py-3 text-right font-semibold tabular-nums text-slate-900 whitespace-nowrap">{formatIDR(s.profit)}</td>
-                <td className="px-2 py-3 text-right font-semibold tabular-nums text-rose-700 whitespace-nowrap">{formatIDR(s.unrealizedProfit)}</td>
-                <td className="px-2 py-3 text-center">
+                <td className="px-2 pb-3 pt-[22px] align-top text-right font-semibold tabular-nums text-slate-900 whitespace-nowrap">{formatIDR(s.profit)}</td>
+                <td className="px-2 pb-3 pt-[22px] align-top text-right font-semibold tabular-nums text-rose-700 whitespace-nowrap">{formatIDR(s.unrealizedProfit)}</td>
+                <td className="px-2 pb-3 pt-3 text-center align-top">
                   <button onClick={() => openMonthFormula(s)} aria-label={`Atur formula ${s.monthName}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-700 tabular-nums hover:bg-slate-50 hover:text-blue-600 transition-colors">
                     <Settings size={13} aria-hidden="true" /> {s.marbotPercent}:{s.musholaPercent}:{s.internalPercent}
                   </button>
                 </td>
-                <td className="px-2 py-3 text-right font-bold tabular-nums text-emerald-700 whitespace-nowrap">{formatIDR(s.profit * (s.marbotPercent / 100))}</td>
-                <td className="px-2 py-3 text-right font-bold tabular-nums text-amber-700 whitespace-nowrap">{formatIDR(s.profit * (s.musholaPercent / 100))}</td>
-                <td className="px-2 py-3 text-right font-bold tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(s.profit * (s.internalPercent / 100))}</td>
-                <td className="px-3 py-3 min-w-[130px]">{noteInput(s)}</td>
+                <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-emerald-700 whitespace-nowrap">{formatIDR(s.profit * (s.marbotPercent / 100))}</td>
+                <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-amber-700 whitespace-nowrap">{formatIDR(s.profit * (s.musholaPercent / 100))}</td>
+                <td className="px-2 pb-3 pt-[22px] align-top text-right font-bold tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(s.profit * (s.internalPercent / 100))}</td>
+                <td className="px-2 py-3 min-w-[260px] w-full align-top">{noteInput(s)}</td>
               </tr>
             ))}
           </tbody>
