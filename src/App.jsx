@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, setDoc, onSnapshot, query, orderBy, limit, increment, writeBatch } from 'firebase/firestore';
 import { auth, db } from './firebase-config';
-import Login from './Login';
+const Login = lazy(() => import('./Login'));
 import Pemesanan from './Pemesanan';
-import AdminDashboard from './AdminDashboard';
+const AdminDashboard = lazy(() => import('./AdminDashboard'));
 import toast, { Toaster } from 'react-hot-toast';
 import { formatIDR } from './utils';
 function AppContent() {
@@ -591,6 +591,7 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-slate-50" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
       <Toaster position="top-center" />
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-slate-500" role="status">Memuat…</div>}>
       <Routes>
         <Route
           path="/"
@@ -653,6 +654,7 @@ function AppContent() {
         <Route path="/dashboard" element={<Navigate to="/dashboard/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }
