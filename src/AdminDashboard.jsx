@@ -709,8 +709,8 @@ function FinanceView({ transactions, products, selectedYear, setSelectedYear, is
               {stats.map((s, i) => (
                 <tr key={i} className={`text-sm transition-colors hover:bg-slate-50/60 ${s.profit > 0 ? '' : 'opacity-70'}`}>
                   <td className="px-5 py-3.5 font-semibold text-slate-900">
-                    {s.monthName}
-                    {i === curMonthIdx && <span className="ml-2 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
+                    <div>{s.monthName}</div>
+                    {i === curMonthIdx && <span className="mt-1 inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
                   </td>
                   <td className="px-4 py-3.5 text-center tabular-nums text-slate-700">{s.totalTx}</td>
                   <td className="px-4 py-3.5 text-center tabular-nums text-slate-700">{s.itemsSold}</td>
@@ -981,9 +981,9 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
           <tbody className="divide-y divide-slate-100">
             {stats.map((s) => (
               <tr key={s.id} className="text-sm transition-colors hover:bg-slate-50/60">
-                <td className="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap">
-                  {s.monthName}
-                  {s.id === `${selectedYear}-${curMonthIdx}` && <span className="ml-2 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
+                <td className="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap align-top">
+                  <div>{s.monthName}</div>
+                  {s.id === `${selectedYear}-${curMonthIdx}` && <span className="mt-1 inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
                 </td>
                 <td className="px-2 py-3 text-right font-semibold tabular-nums text-slate-900 whitespace-nowrap">{formatIDR(s.profit)}</td>
                 <td className="px-2 py-3 text-right font-semibold tabular-nums text-rose-700 whitespace-nowrap">{formatIDR(s.unrealizedProfit)}</td>
