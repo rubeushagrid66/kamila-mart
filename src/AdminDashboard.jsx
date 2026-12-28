@@ -878,112 +878,143 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
     );
   }
 
+  const openMonthFormula = (s) => {
+    setTempFormula({
+      marbotPercent: s.marbotPercent,
+      musholaPercent: s.musholaPercent,
+      internalPercent: s.internalPercent,
+      marbotSource: s.marbotSource,
+      musholaSource: s.musholaSource,
+      internalSource: s.internalSource
+    });
+    setEditingMonthFormula(s);
+  };
+  const noteInput = (s) => (
+    <input
+      disabled={!canEditNotes}
+      aria-label={`Catatan ${s.monthName}`}
+      title={!canEditNotes ? 'Anda tidak memiliki izin untuk mengubah catatan' : undefined}
+      className={`w-full h-11 px-3 rounded-xl border text-sm outline-none transition-colors ${canEditNotes ? 'bg-white border-slate-300 focus:border-blue-400' : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'}`}
+      placeholder={canEditNotes ? 'Tambah catatan...' : 'Terkunci'}
+      value={s.notes}
+      onChange={(e) => saveMonthlyReport(s.id, { notes: e.target.value })}
+    />
+  );
+  const nowD = new Date();
+  const curMonthIdx = nowD.getFullYear() === selectedYear ? nowD.getMonth() : -1;
+
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 ${UI_RADIUS.outer} border border-slate-200 shadow-sm`}>
-        <div className="flex gap-2 w-full sm:w-auto">
-          <div className="flex items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200 px-3">
-            <Calendar size={14} className="text-slate-500" />
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-transparent text-xs font-bold text-slate-700 py-1.5 outline-none"
-            >
-              {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </div>
-          <button
-            onClick={() => {
-              setTempFormula({
-                marbotPercent: marbotP,
-                musholaPercent: musholaP,
-                internalPercent: internalP,
-                marbotSource: marbotS,
-                musholaSource: musholaS,
-                internalSource: internalS
-              });
-              setEditingFormula(true);
-            }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 text-white font-bold text-xs ${UI_RADIUS.inner} shadow-lg active:scale-95 transition-all`}
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex h-12 items-center gap-2 rounded-2xl border border-slate-300 bg-white pl-4 pr-2">
+          <Calendar size={18} className="text-slate-500" aria-hidden="true" />
+          <span className="text-sm text-slate-500">Tahun</span>
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            aria-label="Pilih tahun"
+            className="h-10 bg-transparent pr-2 text-sm font-semibold text-slate-900 outline-none"
           >
-            <Settings size={14} /> Atur Formula
-          </button>
-        </div>
+            {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </label>
+        <button
+          onClick={() => {
+            setTempFormula({
+              marbotPercent: marbotP,
+              musholaPercent: musholaP,
+              internalPercent: internalP,
+              marbotSource: marbotS,
+              musholaSource: musholaS,
+              internalSource: internalS
+            });
+            setEditingFormula(true);
+          }}
+          className="flex h-12 items-center gap-2 rounded-2xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.99] transition"
+        >
+          <Settings size={18} /> Atur formula
+        </button>
       </div>
 
-      <div className={`bg-white ${UI_RADIUS.outer} border border-slate-200 shadow-sm overflow-hidden`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[1200px]">
-            <thead>
-              <tr className="bg-slate-50/50 text-[11px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200">
-                <th className="px-6 py-4">Bulan</th>
-                <th className="px-6 py-4">Total Profit</th>
-                <th className="px-6 py-4">Realisasi Profit</th>
-                <th className="px-6 py-4 text-center">Formula</th>
-                <th className="px-6 py-4">Marbot</th>
-                <th className="px-6 py-4">Mushola</th>
-                <th className="px-6 py-4">Internal</th>
-                <th className="px-6 py-4">Catatan</th>
+      {/* Mobile View: Cards */}
+      <div className="space-y-2.5 md:hidden">
+        {stats.map((s) => (
+          <div key={s.id} className="rounded-[20px] border border-slate-200 bg-white p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
+                {s.monthName}
+                {s.id === `${selectedYear}-${curMonthIdx}` && <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
+              </span>
+              <button onClick={() => openMonthFormula(s)} aria-label={`Atur formula ${s.monthName}`} className="flex h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 tabular-nums">
+                <Settings size={14} aria-hidden="true" /> {s.marbotPercent}:{s.musholaPercent}:{s.internalPercent}
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
+              <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Total profit</p><p className="text-sm font-bold text-slate-900 tabular-nums">{formatIDR(s.profit)}</p></div>
+              <div className="min-w-0 text-right"><p className="text-[11.5px] text-slate-500">Belum terealisasi</p><p className="text-sm font-semibold text-rose-700 tabular-nums">{formatIDR(s.unrealizedProfit)}</p></div>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
+              <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Marbot</p><p className="text-[13px] font-bold text-emerald-700 tabular-nums">{formatIDR(s.profit * (s.marbotPercent / 100))}</p></div>
+              <div className="min-w-0"><p className="text-[11.5px] text-slate-500">Mushola</p><p className="text-[13px] font-bold text-amber-700 tabular-nums">{formatIDR(s.profit * (s.musholaPercent / 100))}</p></div>
+              <div className="min-w-0 text-right"><p className="text-[11.5px] text-slate-500">Internal</p><p className="text-[13px] font-bold text-blue-700 tabular-nums">{formatIDR(s.profit * (s.internalPercent / 100))}</p></div>
+            </div>
+            <div className="mt-3">{noteInput(s)}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop View: Table */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <table className="w-full min-w-[860px] text-left">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+              <th className="px-3 py-3.5">Bulan</th>
+              <th className="px-2 py-3.5 text-right">Total profit</th>
+              <th className="px-2 py-3.5 text-right">Realisasi profit</th>
+              <th className="px-2 py-3.5 text-center">Formula</th>
+              <th className="px-2 py-3.5 text-right">Marbot</th>
+              <th className="px-2 py-3.5 text-right">Mushola</th>
+              <th className="px-2 py-3.5 text-right">Internal</th>
+              <th className="px-3 py-3.5">Catatan</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {stats.map((s) => (
+              <tr key={s.id} className="text-sm transition-colors hover:bg-slate-50/60">
+                <td className="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                  {s.monthName}
+                  {s.id === `${selectedYear}-${curMonthIdx}` && <span className="ml-2 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-blue-700">Bulan ini</span>}
+                </td>
+                <td className="px-2 py-3 text-right font-semibold tabular-nums text-slate-900 whitespace-nowrap">{formatIDR(s.profit)}</td>
+                <td className="px-2 py-3 text-right font-semibold tabular-nums text-rose-700 whitespace-nowrap">{formatIDR(s.unrealizedProfit)}</td>
+                <td className="px-2 py-3 text-center">
+                  <button onClick={() => openMonthFormula(s)} aria-label={`Atur formula ${s.monthName}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-700 tabular-nums hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                    <Settings size={13} aria-hidden="true" /> {s.marbotPercent}:{s.musholaPercent}:{s.internalPercent}
+                  </button>
+                </td>
+                <td className="px-2 py-3 text-right font-bold tabular-nums text-emerald-700 whitespace-nowrap">{formatIDR(s.profit * (s.marbotPercent / 100))}</td>
+                <td className="px-2 py-3 text-right font-bold tabular-nums text-amber-700 whitespace-nowrap">{formatIDR(s.profit * (s.musholaPercent / 100))}</td>
+                <td className="px-2 py-3 text-right font-bold tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(s.profit * (s.internalPercent / 100))}</td>
+                <td className="px-3 py-3 min-w-[130px]">{noteInput(s)}</td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {stats.map((s) => (
-                <tr key={s.id} className="text-sm hover:bg-slate-50/30 transition-colors">
-                  <td className="px-6 py-5 font-bold text-slate-700">{s.monthName}</td>
-                  <td className="px-6 py-5 font-semibold text-slate-900">{formatIDR(s.profit)}</td>
-                  <td className="px-6 py-5 font-semibold text-rose-600">{formatIDR(s.unrealizedProfit)}</td>
-                  <td className="px-6 py-5 text-center">
-                    <button
-                      onClick={() => {
-                        setTempFormula({
-                          marbotPercent: s.marbotPercent,
-                          musholaPercent: s.musholaPercent,
-                          internalPercent: s.internalPercent,
-                          marbotSource: s.marbotSource,
-                          musholaSource: s.musholaSource,
-                          internalSource: s.internalSource
-                        });
-                        setEditingMonthFormula(s);
-                      }}
-                      className="group flex flex-col items-center justify-center p-2 hover:bg-slate-100 rounded-lg transition-all"
-                    >
-                      <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600 transition-colors uppercase tracking-widest">{s.marbotPercent}:{s.musholaPercent}:{s.internalPercent}</span>
-                      <Settings size={10} className="text-slate-300 group-hover:text-blue-500 mt-0.5" />
-                    </button>
-                  </td>
-                  <td className="px-6 py-5 text-emerald-600 font-bold">{formatIDR(s.profit * (s.marbotPercent / 100))}</td>
-                  <td className="px-6 py-5 text-amber-600 font-bold">{formatIDR(s.profit * (s.musholaPercent / 100))}</td>
-                  <td className="px-6 py-5 text-blue-600 font-bold">{formatIDR(s.profit * (s.internalPercent / 100))}</td>
-                  <td className="px-6 py-5 min-w-[200px]">
-                    <input
-                      disabled={!canEditNotes}
-                      title={!canEditNotes ? 'Anda tidak memiliki izin untuk mengubah catatan' : undefined}
-                      className={`w-full p-2 rounded-lg border text-xs outline-none transition-all font-medium ${canEditNotes ? 'bg-slate-50 border-slate-200 focus:border-blue-300' : 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed'}`}
-                      placeholder={canEditNotes ? 'Add note...' : 'Terkunci'}
-                      value={s.notes}
-                      onChange={(e) => saveMonthlyReport(s.id, { notes: e.target.value })}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {(editingFormula || editingMonthFormula) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className={`bg-white w-full max-w-md ${UI_RADIUS.outer} shadow-2xl overflow-hidden animate-in zoom-in duration-300 p-8 space-y-6`}>
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className={`bg-white w-full max-w-md rounded-t-[24px] sm:rounded-[24px] shadow-2xl overflow-y-auto max-h-[92dvh] animate-in slide-in-from-bottom-8 sm:zoom-in duration-300 p-5 sm:p-8 space-y-5`}>
             <div className="flex justify-between items-center mb-2">
-              <h3 className="font-semibold text-slate-900 text-lg tracking-tight">
+              <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-900">
                 {editingMonthFormula ? `Set Formula: ${editingMonthFormula.monthName}` : 'Atur Formula Master (Update)'}
               </h3>
-              <button onClick={() => { setEditingFormula(false); setEditingMonthFormula(null); }} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><X size={20} /></button>
+              <button onClick={() => { setEditingFormula(false); setEditingMonthFormula(null); }} aria-label="Tutup" className="flex h-11 w-11 items-center justify-center hover:bg-slate-100 rounded-xl text-slate-500 transition-colors"><X size={20} /></button>
             </div>
 
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-4">
-                <div className="flex justify-between items-center text-xs font-bold text-slate-500 uppercase tracking-widest">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                <div className="flex justify-between items-center text-[13px] font-semibold text-slate-700">
                   <span>Marbot (Sumber Dana Diatur)</span>
                   <span className="text-emerald-600">{tempFormula.marbotPercent}%</span>
                 </div>
@@ -994,11 +1025,11 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                 />
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Sumber Dana</span>
+                  <span className="text-[12.5px] font-semibold text-slate-600">Sumber Dana</span>
                   <select
                     value={tempFormula.marbotSource}
                     onChange={(e) => setTempFormula({ ...tempFormula, marbotSource: e.target.value })}
-                    className="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-1 outline-none"
+                    className="h-11 text-[13px] font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl px-3 outline-none"
                   >
                     <option value="cod">Bayar di Tempat (Cash)</option>
                     <option value="transfer">Transfer</option>
@@ -1006,8 +1037,8 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-4">
-                <div className="flex justify-between items-center text-xs font-bold text-slate-500 uppercase tracking-widest">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                <div className="flex justify-between items-center text-[13px] font-semibold text-slate-700">
                   <span>Mushola (%)</span>
                   <span className="text-amber-600">{tempFormula.musholaPercent}%</span>
                 </div>
@@ -1018,11 +1049,11 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                 />
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Sumber Dana</span>
+                  <span className="text-[12.5px] font-semibold text-slate-600">Sumber Dana</span>
                   <select
                     value={tempFormula.musholaSource}
                     onChange={(e) => setTempFormula({ ...tempFormula, musholaSource: e.target.value })}
-                    className="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-1 outline-none"
+                    className="h-11 text-[13px] font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl px-3 outline-none"
                   >
                     <option value="cod">Bayar di Tempat (Cash)</option>
                     <option value="transfer">Transfer</option>
@@ -1030,8 +1061,8 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-4">
-                <div className="flex justify-between items-center text-xs font-bold text-slate-500 uppercase tracking-widest">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                <div className="flex justify-between items-center text-[13px] font-semibold text-slate-700">
                   <span>Internal (%)</span>
                   <span className="text-blue-600">{tempFormula.internalPercent}%</span>
                 </div>
@@ -1042,11 +1073,11 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                 />
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Sumber Dana</span>
+                  <span className="text-[12.5px] font-semibold text-slate-600">Sumber Dana</span>
                   <select
                     value={tempFormula.internalSource}
                     onChange={(e) => setTempFormula({ ...tempFormula, internalSource: e.target.value })}
-                    className="text-[11px] font-bold text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-1 outline-none"
+                    className="h-11 text-[13px] font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl px-3 outline-none"
                   >
                     <option value="cod">Bayar di Tempat (Cash)</option>
                     <option value="transfer">Transfer</option>
@@ -1054,8 +1085,8 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
                 </div>
               </div>
 
-              <div className={`p-4 rounded-lg flex justify-between items-center ${Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent) > 100 ? 'bg-rose-50 border border-rose-100 text-rose-600' : 'bg-blue-50 border border-blue-100 text-blue-600'}`}>
-                <span className="text-xs font-bold uppercase">Total Alokasi</span>
+              <div className={`p-4 rounded-2xl flex justify-between items-center ${Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent) > 100 ? 'bg-rose-50 border border-rose-100 text-rose-600' : 'bg-blue-50 border border-blue-100 text-blue-600'}`}>
+                <span className="text-[13px] font-semibold">Total alokasi</span>
                 <span className="font-semibold text-lg">{Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent)}%</span>
               </div>
 
@@ -1064,13 +1095,13 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
               )}
 
               {!editingMonthFormula && (
-                <div onClick={() => setApplyToAll(!applyToAll)} className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center gap-3 ${applyToAll ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div onClick={() => setApplyToAll(!applyToAll)} className={`p-4 min-h-[56px] rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${applyToAll ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}>
                   <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${applyToAll ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-200'}`}>
                     {applyToAll && <CheckCircle2 size={12} />}
                   </div>
                   <div className="flex-1">
-                    <p className={`text-[11px] font-semibold uppercase tracking-widest ${applyToAll ? 'text-amber-700' : 'text-slate-500'}`}>Apply to All Months</p>
-                    <p className="text-[10px] text-slate-500 font-medium">Terapkan formula ini ke seluruh bulan di tahun {selectedYear}</p>
+                    <p className={`text-[13px] font-semibold ${applyToAll ? 'text-amber-700' : 'text-slate-500'}`}>Terapkan ke semua bulan</p>
+                    <p className="text-xs text-slate-500">Terapkan formula ini ke seluruh bulan di tahun {selectedYear}</p>
                   </div>
                 </div>
               )}
@@ -1079,9 +1110,9 @@ function ProfitReportView({ transactions, products, monthlyReports, saveMonthlyR
             <button
               onClick={handleSaveFormula}
               disabled={Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent) > 100}
-              className={`w-full py-4 text-white font-semibold text-sm ${UI_RADIUS.inner} shadow-lg transition-all ${Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent) > 100 ? 'bg-slate-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+              className={`w-full h-12 text-white font-semibold text-sm rounded-2xl transition-all ${Number(tempFormula.marbotPercent) + Number(tempFormula.musholaPercent) + Number(tempFormula.internalPercent) > 100 ? 'bg-slate-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
             >
-              Simpan Formula
+              Simpan formula
             </button>
           </div>
         </div>
@@ -1722,19 +1753,21 @@ function BalanceReport({ transactions, products, isLoading = false }) {
     );
   }
 
+  const netBalance = summary.total - debt;
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+    <div className="space-y-4 animate-in fade-in duration-500">
+      <div className="flex flex-col gap-3 rounded-[22px] border border-slate-200 bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div>
-          <h3 className="text-xl font-semibold text-slate-900 tracking-tight mb-1">Total Saldo Masuk</h3>
-          <p className="text-xs text-slate-500 font-medium tracking-wide">Akumulasi seluruh pembayaran "Sudah Bayar"</p>
+          <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-900">Total saldo masuk</h3>
+          <p className="text-[13px] text-slate-500">Akumulasi seluruh pembayaran "Sudah Bayar"</p>
         </div>
-        <div className="flex bg-slate-50 p-1.5 rounded-2xl border border-slate-200">
+        <div role="group" aria-label="Pilih tahun" className="flex gap-1 self-start rounded-2xl bg-slate-100 p-1">
           {years.map(y => (
             <button
               key={y}
               onClick={() => setSelectedYear(y)}
-              className={`px-6 py-2.5 rounded-lg text-xs font-semibold transition-all ${selectedYear === y ? 'bg-white text-blue-600 shadow-sm shadow-blue-500/10' : 'text-slate-500 hover:text-slate-600'}`}
+              aria-pressed={selectedYear === y}
+              className={`h-11 min-w-[64px] rounded-xl px-4 text-sm font-semibold transition-colors ${selectedYear === y ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
               {y}
             </button>
@@ -1742,44 +1775,81 @@ function BalanceReport({ transactions, products, isLoading = false }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Total Cash (COD)" val={formatIDR(summary.cod)} icon={Wallet} color="bg-amber-50 text-amber-600" />
-        <StatCard label="Total Transfer" val={formatIDR(summary.transfer)} icon={ArrowUpRight} color="bg-indigo-50 text-indigo-600" />
-        <StatCard label="Hutang Vendor (Belum Bayar)" val={formatIDR(debt)} icon={EyeOff} color="bg-rose-50 text-rose-600" />
-        <StatCard label="Saldo Bersih (Net)" val={formatIDR(summary.total - debt)} icon={DollarSign} color="bg-emerald-50 text-emerald-600" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <div className="col-span-2 rounded-[22px] bg-blue-600 p-5 text-white lg:col-span-1 lg:order-last">
+          <p className="text-sm text-blue-100">Saldo bersih (net)</p>
+          <p className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-tight tabular-nums">{formatIDR(netBalance)}</p>
+        </div>
+        <div className="rounded-[22px] border border-slate-200 bg-white p-4 lg:p-5">
+          <p className="flex items-center gap-1.5 text-[13px] text-slate-500"><Wallet size={15} aria-hidden="true" /> Total cash (COD)</p>
+          <p className="mt-1 font-display text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">{formatIDR(summary.cod)}</p>
+        </div>
+        <div className="rounded-[22px] border border-slate-200 bg-white p-4 lg:p-5">
+          <p className="flex items-center gap-1.5 text-[13px] text-slate-500"><ArrowUpRight size={15} aria-hidden="true" /> Total transfer</p>
+          <p className="mt-1 font-display text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">{formatIDR(summary.transfer)}</p>
+        </div>
+        <div className="col-span-2 rounded-[22px] border border-rose-100 bg-rose-50 p-4 lg:col-span-1 lg:p-5">
+          <p className="flex items-center gap-1.5 text-[13px] text-rose-700"><EyeOff size={15} aria-hidden="true" /> Hutang vendor (belum bayar)</p>
+          <p className="mt-1 font-display text-lg font-extrabold tracking-tight text-rose-700 tabular-nums">{formatIDR(debt)}</p>
+        </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/50">
-                <th className="py-5 px-8 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200">Bulan</th>
-                <th className="py-5 px-8 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200 text-right">Bayar di Tempat (Cash)</th>
-                <th className="py-5 px-8 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200 text-right">Transfer</th>
-                <th className="py-5 px-8 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200 text-right">Total Balance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {balanceData.map((row, idx) => (
-                <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-5 px-8 text-sm font-bold text-slate-900">{row.month}</td>
-                  <td className="py-5 px-8 text-sm font-medium text-slate-600 text-right">{formatIDR(row.cod)}</td>
-                  <td className="py-5 px-8 text-sm font-medium text-slate-600 text-right">{formatIDR(row.transfer)}</td>
-                  <td className="py-5 px-8 text-sm font-semibold text-blue-600 text-right">{formatIDR(row.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="bg-blue-50/30">
-                <td className="py-6 px-8 text-sm font-semibold text-slate-900">GRAND TOTAL</td>
-                <td className="py-6 px-8 text-sm font-semibold text-slate-900 text-right">{formatIDR(summary.cod)}</td>
-                <td className="py-6 px-8 text-sm font-semibold text-slate-900 text-right">{formatIDR(summary.transfer)}</td>
-                <td className="py-6 px-8 text-base font-semibold text-blue-600 text-right">{formatIDR(summary.total)}</td>
-              </tr>
-            </tfoot>
-          </table>
+      {/* Mobile View: Cards */}
+      <div className="space-y-2 md:hidden">
+        {balanceData.map((row, idx) => (
+          <div key={idx} className="rounded-[18px] border border-slate-200 bg-white px-4 py-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-bold text-slate-900">{row.month}</span>
+              <span className="text-[15px] font-bold text-blue-700 tabular-nums">{formatIDR(row.total)}</span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-3 text-[12.5px] text-slate-500">
+              <div>Cash <span className="font-semibold text-slate-700 tabular-nums">{formatIDR(row.cod)}</span></div>
+              <div className="text-right">Transfer <span className="font-semibold text-slate-700 tabular-nums">{formatIDR(row.transfer)}</span></div>
+            </div>
+          </div>
+        ))}
+        <div className="rounded-[18px] bg-blue-50 px-4 py-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-bold text-slate-900">Grand total</span>
+            <span className="text-base font-extrabold text-blue-700 tabular-nums">{formatIDR(summary.total)}</span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-3 text-[12.5px] text-slate-500">
+            <div>Cash <span className="font-semibold text-slate-700 tabular-nums">{formatIDR(summary.cod)}</span></div>
+            <div className="text-right">Transfer <span className="font-semibold text-slate-700 tabular-nums">{formatIDR(summary.transfer)}</span></div>
+          </div>
         </div>
+      </div>
+
+      {/* Desktop View: Table */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <table className="w-full min-w-[640px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+              <th className="px-5 py-3.5">Bulan</th>
+              <th className="px-4 py-3.5 text-right">Bayar di tempat (cash)</th>
+              <th className="px-4 py-3.5 text-right">Transfer</th>
+              <th className="px-5 py-3.5 text-right">Total balance</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {balanceData.map((row, idx) => (
+              <tr key={idx} className="text-sm transition-colors hover:bg-slate-50/60">
+                <td className="px-5 py-3.5 font-semibold text-slate-900">{row.month}</td>
+                <td className="px-4 py-3.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{formatIDR(row.cod)}</td>
+                <td className="px-4 py-3.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{formatIDR(row.transfer)}</td>
+                <td className="px-5 py-3.5 text-right font-semibold tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(row.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-slate-200 bg-slate-50 text-sm font-bold text-slate-900">
+              <td className="px-5 py-4">Grand total</td>
+              <td className="px-4 py-4 text-right tabular-nums whitespace-nowrap">{formatIDR(summary.cod)}</td>
+              <td className="px-4 py-4 text-right tabular-nums whitespace-nowrap">{formatIDR(summary.transfer)}</td>
+              <td className="px-5 py-4 text-right text-base tabular-nums text-blue-700 whitespace-nowrap">{formatIDR(summary.total)}</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   );
